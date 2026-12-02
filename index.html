@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NBA Fantasy Radar — team-krasovsky 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F8FAFC;
+      --surface-2: #F1F5F9;
+      --ink: #0F172A;
+      --muted: #475569;
+      --subtle: #64748B;
+      --line: #E2E8F0;
+      --blue: #1D4ED8;
+      --blue-soft: #EFF6FF;
+      --teal: #0F766E;
+      --teal-soft: #ECFDF5;
+      --amber: #B45309;
+      --amber-soft: #FFFBEB;
+      --red: #B91C1C;
+      --red-soft: #FEF2F2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 28px 20px 72px; }
+    h1, h2, h3 { font-family: "Space Grotesk", -apple-system, sans-serif; letter-spacing: -0.02em; margin: 0; color: var(--ink); }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button { font-family: inherit; cursor: pointer; }
+
+    /* Header */
+    .top-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px;
+      padding-bottom: 20px; border-bottom: 2px solid var(--ink);
+    }
+    .top-bar h1 { font-size: clamp(1.7rem, 3.2vw, 2.3rem); font-weight: 700; line-height: 1.08; }
+    .top-meta { margin-top: 8px; color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; gap: 16px; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px;
+      font-size: 13.5px; font-weight: 600; border-radius: 7px;
+      border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { background: var(--surface); text-decoration: none; border-color: #CBD5E1; }
+    .btn-primary { background: var(--blue); color: #FFFFFF; border-color: var(--blue); }
+    .btn-primary:hover { background: #1E40AF; border-color: #1E40AF; color: #FFFFFF; }
+    .btn-soft { background: var(--surface); border-color: var(--line); color: var(--ink); }
+    .btn-soft:hover { background: var(--surface-2); }
+    .btn-ghost { background: transparent; border-color: transparent; color: var(--blue); padding-left: 8px; padding-right: 8px; }
+    .btn-ghost:hover { background: var(--blue-soft); }
+    .link-btn {
+      border: 0; background: var(--blue-soft); color: var(--blue);
+      font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 5px;
+    }
+    .link-btn:hover { background: #DBEAFE; }
+
+    .headline-lead { margin: 20px 0 0; font-size: 17px; font-weight: 500; color: var(--ink); max-width: 74ch; }
+
+    /* Avatars */
+    .avatar {
+      position: relative; flex-shrink: 0; border-radius: 50%; overflow: hidden;
+      background: var(--surface-2); border: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+    .avatar-fb { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-family: "Space Grotesk", sans-serif; font-weight: 700; color: var(--muted); }
+    .avatar-lg { width: 62px; height: 62px; font-size: 18px; }
+    .avatar-sm { width: 42px; height: 42px; font-size: 13px; }
+    .avatar-xs { width: 32px; height: 32px; font-size: 11px; }
+    .avatar-btn { padding: 0; border: 0; background: none; border-radius: 50%; }
+    .avatar-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+    /* Interactive 7-Day Roster Strip */
+    .strip-section { margin-top: 26px; }
+    .strip-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .strip-section h2 { font-size: 15.5px; font-weight: 600; color: var(--muted); }
+    .strip-hint { font-size: 12.5px; color: var(--subtle); }
+    .slot-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+    .slot-day {
+      text-align: left; background: var(--surface); border: 1px solid var(--line);
+      border-radius: 8px; padding: 10px 10px 8px; transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .slot-day:hover { border-color: #94A3B8; }
+    .slot-open { border-color: #93C5FD; background: var(--blue-soft); }
+    .slot-active { border-color: var(--ink) !important; box-shadow: inset 0 0 0 1px var(--ink); }
+    .slot-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 8px; }
+    .slot-wd { font-weight: 700; color: var(--ink); }
+    .slot-md { color: var(--subtle); }
+    .pip-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin-bottom: 8px; }
+    .pip { height: 6px; border-radius: 2px; }
+    .pip-on { background: var(--ink); }
+    .slot-open .pip-on { background: var(--blue); }
+    .pip-off { background: #CBD5E1; }
+    .slot-foot { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+    .slot-open .slot-foot span { color: var(--blue); font-weight: 600; }
+
+    .day-drawer {
+      margin-top: 10px; padding: 14px 16px; background: var(--surface);
+      border: 1px solid var(--line); border-radius: 8px;
+    }
+    .day-drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 14px; }
+    .day-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .day-chip {
+      display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px 5px 6px;
+      background: var(--bg); border: 1px solid var(--line); border-radius: 999px; font-size: 13px;
+    }
+    .day-chip:hover { border-color: var(--blue); }
+
+    /* Pick Editorial Blocks */
+    .picks-wrap { margin-top: 32px; }
+    .pick-block { padding: 30px 0; border-top: 1px solid var(--line); }
+    .pick-block:first-child { border-top: 2px solid var(--ink); }
+    .pick-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; }
+    .pick-identity { display: flex; align-items: flex-start; gap: 14px; }
+    .pick-meta-col { display: flex; flex-direction: column; gap: 8px; }
+    .pick-title-group { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+    .pick-title-group h2 { font-size: 1.55rem; font-weight: 700; }
+    .title-trigger {
+      border: 0; background: none; padding: 0; font: inherit; color: var(--ink); text-align: left;
+    }
+    .title-trigger:hover { color: var(--blue); }
+    .team-pos { font-size: 14px; font-weight: 600; color: var(--muted); }
+    .tag-soft { font-size: 12.5px; color: var(--subtle); background: var(--surface-2); padding: 2px 8px; border-radius: 5px; }
+    .pick-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .pill { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; }
+    .pill-must { background: var(--red); color: #FFFFFF; }
+    .pill-strong { background: var(--teal); color: #FFFFFF; }
+    .pill-solid { background: var(--blue); color: #FFFFFF; }
+    .pill-slight { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+    .pill-good { background: var(--teal-soft); color: var(--teal); }
+    .pill-warn { background: var(--amber-soft); color: var(--amber); }
+    .pill-danger { background: var(--red-soft); color: var(--red); }
+    .pill-neutral { background: var(--surface-2); color: var(--muted); }
+    .pill-muted { background: var(--surface-2); color: var(--subtle); }
+
+    .stat-band {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px;
+      margin: 20px 0 24px; padding: 14px 18px; background: var(--surface);
+      border: 1px solid var(--line); border-radius: 8px;
+    }
+    .stat-cell { display: flex; flex-direction: column; gap: 2px; }
+    .stat-k { font-size: 12px; color: var(--subtle); }
+    .stat-v { font-size: 17px; font-weight: 700; color: var(--ink); }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1.25fr; gap: 28px; align-items: start; }
+    .pick-block h3 { font-size: 15px; font-weight: 600; margin-bottom: 10px; color: var(--ink); }
+    .clean-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 7px; max-width: 62ch; }
+    .news-blurb {
+      margin: 14px 0 0; padding: 10px 12px; background: var(--surface);
+      border-left: 3px solid var(--blue); font-size: 13.5px; color: var(--muted); border-radius: 0 6px 6px 0;
+    }
+
+    /* Matchup P20-P80 Chart */
+    .m-chart { display: flex; flex-direction: column; gap: 9px; }
+    .m-legend {
+      display: grid; grid-template-columns: 165px 1fr 96px; gap: 10px;
+      font-size: 12px; color: var(--subtle); padding-bottom: 5px; border-bottom: 1px solid var(--line);
+    }
+    .m-legend span:last-child { text-align: right; }
+    .m-row { display: grid; grid-template-columns: 165px 1fr 96px; gap: 10px; align-items: center; font-size: 13.5px; }
+    .m-day { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .m-day span { color: var(--muted); }
+    .mini-tag { font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 4px; }
+    .mini-open { background: var(--blue-soft); color: var(--blue); }
+    .mini-b2b { background: var(--amber-soft); color: var(--amber); }
+    .m-track { position: relative; height: 10px; background: #E2E8F0; border-radius: 999px; }
+    .m-range { position: absolute; top: 0; bottom: 0; background: #93C5FD; border-radius: 999px; }
+    .m-dot {
+      position: absolute; top: 50%; width: 10px; height: 10px;
+      background: var(--blue); border: 2px solid #FFFFFF; border-radius: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .m-nums { text-align: right; white-space: nowrap; }
+    .m-nums span { color: var(--subtle); font-size: 12.5px; }
+
+    /* Tables */
+    .drop-block { margin-top: 26px; }
+    .table-scroll { overflow-x: auto; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .data-table th {
+      text-align: left; font-weight: 600; color: var(--subtle); font-size: 12.5px;
+      padding: 8px 10px; border-bottom: 1px solid var(--line);
+    }
+    .data-table td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    .data-table .num { text-align: right; white-space: nowrap; }
+    .data-table .sub { color: var(--subtle); font-size: 12px; }
+    .num-pos { color: var(--teal); }
+    .num-neg { color: var(--red); }
+    .num-flat { color: var(--muted); }
+    .row-player { display: flex; align-items: center; gap: 10px; }
+    .clickable-row { cursor: pointer; }
+    .clickable-row:hover { background: var(--surface); }
+
+    /* Watchlist & Quiet */
+    .section-block { margin-top: 38px; padding-top: 24px; border-top: 2px solid var(--ink); }
+    .section-block h2 { font-size: 1.25rem; margin-bottom: 14px; }
+    .down-list { display: flex; flex-direction: column; gap: 10px; }
+    .down-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 12px 14px; background: var(--surface); border-left: 3px solid var(--amber); border-radius: 0 8px 8px 0;
+    }
+    .down-mine { background: var(--red-soft); border-left-color: var(--red); }
+    .down-body { flex: 1; }
+    .down-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .down-item p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .quiet-box {
+      margin-top: 24px; padding: 24px; background: var(--surface);
+      border-left: 4px solid var(--teal); border-radius: 0 8px 8px 0;
+    }
+    .quiet-box h2 { font-size: 1.25rem; margin-bottom: 6px; }
+    .quiet-box p { margin: 0; color: var(--muted); max-width: 68ch; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop[hidden] { display: none; }
+    .modal {
+      width: 100%; max-width: 780px; max-height: 90vh; overflow-y: auto;
+      background: var(--bg); border-radius: 12px; border: 1px solid var(--line);
+      padding: 24px;
+    }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 14px;
+      padding-bottom: 16px; border-bottom: 1px solid var(--line);
+    }
+    .modal-id { display: flex; align-items: center; gap: 12px; }
+    .modal-close {
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      width: 34px; height: 34px; border-radius: 8px; font-size: 18px; line-height: 1;
+    }
+    .modal-close:hover { background: var(--surface-2); }
+    .tabs { display: flex; gap: 6px; margin: 16px 0; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+    .tab-btn {
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      font-size: 13.5px; font-weight: 600; padding: 7px 13px; border-radius: 7px;
+    }
+    .tab-btn:hover { background: var(--surface); color: var(--ink); }
+    .tab-btn.active { background: var(--ink); color: #FFFFFF; }
+
+    /* Past 10 Games Sparkline Chart */
+    .spark-wrap {
+      position: relative; display: flex; align-items: flex-end; gap: 8px;
+      height: 140px; padding: 18px 8px 6px; background: var(--surface);
+      border: 1px solid var(--line); border-radius: 8px; margin-bottom: 16px;
+    }
+    .spark-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 4px; }
+    .spark-val { font-size: 11px; font-weight: 700; color: var(--ink); }
+    .spark-bar { width: 100%; max-width: 34px; border-radius: 4px 4px 0 0; background: var(--blue); min-height: 4px; }
+    .spark-bar.above { background: var(--teal); }
+    .spark-bar.below { background: #94A3B8; }
+    .spark-lbl { font-size: 10.5px; color: var(--subtle); white-space: nowrap; }
+
+    /* Swap Simulator */
+    .sim-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .sim-select {
+      padding: 8px 12px; font-size: 14px; border-radius: 7px;
+      border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+    }
+    .sim-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+    .sim-cell {
+      padding: 10px 8px; border-radius: 7px; border: 1px solid var(--line); background: var(--surface);
+      text-align: center; font-size: 12px;
+    }
+    .sim-gain { background: var(--teal-soft); border-color: #5EEAD4; }
+    .sim-loss { background: var(--red-soft); border-color: #FCA5A5; }
+    .sim-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .sim-kpi { padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+
+    footer {
+      margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--line);
+      font-size: 12.5px; color: var(--subtle); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    }
+
+    @media (max-width: 760px) {
+      .slot-strip, .sim-grid { grid-template-columns: repeat(2, 1fr); }
+      .stat-band { grid-template-columns: repeat(2, 1fr); }
+      .two-col { grid-template-columns: 1fr; }
+      .m-legend, .m-row { grid-template-columns: 130px 1fr 82px; font-size: 12.5px; }
+      .sim-kpis { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top-bar">
+      <div>
+        <h1>NBA Fantasy Radar</h1>
+        <div class="top-meta">
+          <span>Updated Saturday, Dec 05, 2026 at 20:03 IST</span>
+          <span>Adds remaining: <strong>7/7</strong></span>
+          <span>IR slot: <strong>Kon Knueppel</strong></span>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://fantasy.espn.com/basketball/players/add?leagueId=379471602" target="_blank" rel="noopener">Open ESPN waiver wire</a>
+        <a class="btn" href="https://fantasy.espn.com/basketball/team?leagueId=379471602&amp;teamId=7" target="_blank" rel="noopener">Open my team</a>
+      </div>
+    </header>
+
+    <p class="headline-lead">New schedule window: add Moussa Diabate (+1g, +39.2 FP) over Joe/Camara; KAT &amp; Murphy carry rest risk.</p>
+
+    <section class="strip-section">
+      <div class="strip-head">
+        <h2>Your starting lineup fill over the next 7 days</h2>
+        <span class="strip-hint">Tap any day to inspect who starts</span>
+      </div>
+      <div class="slot-strip"><button type="button" class="slot-day slot-open" data-day-idx="0" onclick="selectDay(0)">  <div class="slot-head"><span class="slot-wd">Sat</span><span class="slot-md">Dec 05</span></div>  <div class="pip-row"><span class="pip pip-on"></span><span class="pip pip-on"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span></div>  <div class="slot-foot"><strong>2/7</strong> <span>5 open</span></div></button><button type="button" class="slot-day slot-open" data-day-idx="1" onclick="selectDay(1)">  <div class="slot-head"><span class="slot-wd">Sun</span><span class="slot-md">Dec 06</span></div>  <div class="pip-row"><span class="pip pip-on"></span><span class="pip pip-on"></span><span class="pip pip-on"></span><span class="pip pip-on"></span><span class="pip pip-on"></span><span class="pip pip-off"></span><span class="pip pip-off"></span></div>  <div class="slot-foot"><strong>5/7</strong> <span>2 open</span></div></button><button type="button" class="slot-day slot-open" data-day-idx="2" onclick="selectDay(2)">  <div class="slot-head"><span class="slot-wd">Mon</span><span class="slot-md">Dec 07</span></div>  <div class="pip-row"><span class="pip pip-on"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span></div>  <div class="slot-foot"><strong>1/7</strong> <span>6 open</span></div></button><button type="button" class="slot-day slot-open" data-day-idx="3" onclick="selectDay(3)">  <div class="slot-head"><span class="slot-wd">Tue</span><span class="slot-md">Dec 08</span></div>  <div class="pip-row"><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span></div>  <div class="slot-foot"><strong>0/7</strong> <span>7 open</span></div></button><button type="button" class="slot-day slot-open" data-day-idx="4" onclick="selectDay(4)">  <div class="slot-head"><span class="slot-wd">Wed</span><span class="slot-md">Dec 09</span></div>  <div class="pip-row"><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span></div>  <div class="slot-foot"><strong>0/7</strong> <span>7 open</span></div></button><button type="button" class="slot-day slot-open" data-day-idx="5" onclick="selectDay(5)">  <div class="slot-head"><span class="slot-wd">Thu</span><span class="slot-md">Dec 10</span></div>  <div class="pip-row"><span class="pip pip-on"></span><span class="pip pip-on"></span><span class="pip pip-on"></span><span class="pip pip-on"></span><span class="pip pip-on"></span><span class="pip pip-on"></span><span class="pip pip-off"></span></div>  <div class="slot-foot"><strong>6/7</strong> <span>1 open</span></div></button><button type="button" class="slot-day slot-open" data-day-idx="6" onclick="selectDay(6)">  <div class="slot-head"><span class="slot-wd">Fri</span><span class="slot-md">Dec 11</span></div>  <div class="pip-row"><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span></div>  <div class="slot-foot"><strong>0/7</strong> <span>7 open</span></div></button></div><div id="day-drawer" class="day-drawer" hidden></div>
+    </section>
+
+    <section class="picks-wrap">
+      
+    <article class="pick-block">
+      <header class="pick-head">
+        <div class="pick-identity">
+          <button type="button" class="avatar-btn" onclick="openPlayerModal(4433249, 'past')" aria-label="Inspect Moussa Diabate">
+            <div class="avatar avatar-lg">  <img src="https://a.espncdn.com/i/headshots/nba/players/full/4433249.png" alt="Moussa Diabate" loading="lazy"        onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">  <span class="avatar-fb" style="display:none">MD</span></div>
+          </button>
+          <div class="pick-meta-col">
+            <div class="pick-title-group">
+              <h2><button type="button" class="title-trigger" onclick="openPlayerModal(4433249, 'past')">Moussa Diabate</button></h2>
+              <span class="team-pos">CHA PF</span>
+              <span class="tag-soft">Schedule</span>
+            </div>
+            <div class="pill-row">
+              <span class="pill pill-solid">Solid Upgrade</span>
+              <span class="pill pill-good">Confidence: High (confirmed role &amp; +1g)</span>
+              <span class="pill pill-neutral">Keeper: Med (multi-week)</span>
+              <span class="pill pill-warn">Miss risk: Med (23% miss · 85% avail)</span>
+            </div>
+          </div>
+        </div>
+        <div class="pick-tools">  <button type="button" class="btn btn-soft" onclick="openPlayerModal(4433249, 'past')">Past 10 games</button>  <button type="button" class="btn btn-soft" onclick="openPlayerModal(4433249, 'fit')">Simulate schedule fit</button>  <a class="btn btn-ghost" href="https://www.espn.com/nba/player/_/id/4433249" target="_blank" rel="noopener">ESPN profile</a></div>
+      </header>
+
+      <div class="stat-band">
+        <div class="stat-cell"><span class="stat-k">Next-7d est. avg</span><strong class="stat-v">32.4 FP</strong></div>
+        <div class="stat-cell"><span class="stat-k">Season avg</span><strong class="stat-v">31.0 FP</strong></div>
+        <div class="stat-cell"><span class="stat-k">Last 7d avg</span><strong class="stat-v">34.0 FP</strong></div>
+        <div class="stat-cell"><span class="stat-k">Recent minutes</span><strong class="stat-v">32.5 min</strong></div>
+        <div class="stat-cell"><span class="stat-k">Season availability</span><strong class="stat-v">85%</strong></div>
+      </div>
+
+      <div class="two-col">
+        <div class="col-main">
+          <h3>Why this pickup matters</h3>
+          <ul class="clean-list"><li>New window: +1g &amp; +39.2 FP over Joe (+36.9 over Camara)</li><li>34.0 L7 FP/g in 32.5 MPG; 30+ min floor every L7 game</li><li>Passes all filters: 45% FG% (buy-low) &amp; 17.3 REB+2*AST</li><li>IR stars (Lillard/Harris/Lauri/Chet/Butler) lack return dates</li></ul>
+          <p class="news-blurb"><strong>Latest wire note:</strong> Moussa Diabate somehow gets the and-1 to fall</p>
+        </div>
+        <div class="col-sched">
+          <h3>Next 7 days (2g next 7d · 2 open slots · avg ~32.4 FP)</h3>
+          <div class="m-chart">  <div class="m-legend"><span>Matchup</span><span>Bad day (P20) to good day (P80)</span><span>Est. (range)</span></div><div class="m-row">  <div class="m-day"><strong>Mon</strong> <span>vs TOR</span> <span class="mini-tag mini-open">Open slot</span></div>  <div class="m-bar-wrap" title="Bad day 23 | Expected 32.9 | Good day 43">    <div class="m-track">      <div class="m-range" style="left:41.8%;width:36.4%"></div>      <div class="m-dot" style="left:59.8%"></div>    </div>  </div>  <div class="m-nums"><strong>32.9</strong> <span>(23–43)</span></div></div><div class="m-row">  <div class="m-day"><strong>Thu</strong> <span>vs NY</span> <span class="mini-tag mini-open">Open slot</span></div>  <div class="m-bar-wrap" title="Bad day 22 | Expected 31.8 | Good day 41">    <div class="m-track">      <div class="m-range" style="left:40.0%;width:34.5%"></div>      <div class="m-dot" style="left:57.8%"></div>    </div>  </div>  <div class="m-nums"><strong>31.8</strong> <span>(22–41)</span></div></div></div>
+        </div>
+      </div>
+
+      <div class="drop-block">
+        <h3>Drop comparison over the next 7 days</h3>
+        <div class="table-scroll"><table class="data-table">  <thead><tr>    <th>Drop candidate</th><th class="num">Season avg</th><th class="num">Next 7d games</th>    <th class="num">Net games</th><th class="num">Avg FP/g diff</th><th class="num">Net 7d FP</th><th></th>  </tr></thead>  <tbody><tr>  <td><strong>Isaiah Joe</strong></td>  <td class="num">27.7</td>  <td class="num">1g <span class="sub">(Sat)</span></td>  <td class="num num-pos">+1</td>  <td class="num num-pos">+2.7</td>  <td class="num num-pos"><strong>+39.2</strong></td>  <td class="num"><button type="button" class="link-btn" onclick="openPlayerModal(4433249, 'fit', "Isaiah Joe")">Simulate</button></td></tr><tr>  <td><strong>Toumani Camara</strong></td>  <td class="num">24.9</td>  <td class="num">1g <span class="sub">(Sat)</span></td>  <td class="num num-pos">+1</td>  <td class="num num-pos">+5.5</td>  <td class="num num-pos"><strong>+36.9</strong></td>  <td class="num"><button type="button" class="link-btn" onclick="openPlayerModal(4433249, 'fit', "Toumani Camara")">Simulate</button></td></tr><tr>  <td><strong>Darryn Peterson</strong></td>  <td class="num">31.3</td>  <td class="num">2g <span class="sub">(Sun, Thu)</span></td>  <td class="num num-flat">+0</td>  <td class="num num-neg">-0.9</td>  <td class="num num-neg"><strong>-0.4</strong></td>  <td class="num"><button type="button" class="link-btn" onclick="openPlayerModal(4433249, 'fit', "Darryn Peterson")">Simulate</button></td></tr></tbody></table></div>
+      </div>
+    </article>
+    
+    </section>
+
+    <section class="section-block">  <h2>Downside and rest watchlist</h2>  <div class="down-list"><div class="down-item down-mine">  <div class="avatar avatar-sm">  <img src="https://a.espncdn.com/i/headshots/nba/players/full/3136195.png" alt="Karl-Anthony Towns" loading="lazy"        onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">  <span class="avatar-fb" style="display:none">KT</span></div>  <div class="down-body">    <div class="down-top">      <strong>Karl-Anthony Towns</strong> <span class="team-pos">NY</span>      <span class="pill pill-danger">Your roster</span>      <span class="pill pill-warn">Rest/B2B Risk</span>    </div>    <p>DTD (right Achilles soreness, 42% miss risk); monitor status before Sun vs WSH.</p>  </div></div><div class="down-item down-mine">  <div class="avatar avatar-sm">  <img src="https://a.espncdn.com/i/headshots/nba/players/full/4397688.png" alt="Trey Murphy III" loading="lazy"        onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">  <span class="avatar-fb" style="display:none">TM</span></div>  <div class="down-body">    <div class="down-top">      <strong>Trey Murphy III</strong> <span class="team-pos">NO</span>      <span class="pill pill-danger">Your roster</span>      <span class="pill pill-warn">Rest/B2B Risk</span>    </div>    <p>61% avail &amp; 46% miss risk (bilateral knee tendinopathy); watch Mon/Thu workload.</p>  </div></div><div class="down-item down-mine">  <div class="avatar avatar-sm">  <img src="https://a.espncdn.com/i/headshots/nba/players/full/4395702.png" alt="Isaiah Joe" loading="lazy"        onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">  <span class="avatar-fb" style="display:none">IJ</span></div>  <div class="down-body">    <div class="down-top">      <strong>Isaiah Joe</strong> <span class="team-pos">DET</span>      <span class="pill pill-danger">Your roster</span>      <span class="pill pill-warn">Hard Matchups</span>    </div>    <p>Tough Sat vs BOS (25.5 proj, 0.88x) &amp; only 1g next 7d; prime drop after tonight.</p>  </div></div><div class="down-item">  <div class="avatar avatar-sm">  <img src="https://a.espncdn.com/i/headshots/nba/players/full/4433134.png" alt="Scottie Barnes" loading="lazy"        onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">  <span class="avatar-fb" style="display:none">SB</span></div>  <div class="down-body">    <div class="down-top">      <strong>Scottie Barnes</strong> <span class="team-pos">TOR</span>      <span class="pill pill-neutral">Team Krasovsky</span>      <span class="pill pill-warn">Rest/B2B Risk</span>    </div>    <p>DTD with 56% miss risk (71% avail); elevated DNP threat for Mon/Thu slate.</p>  </div></div></div></section>
+
+    <section class="section-block">
+      <div class="strip-head">
+        <h2>Your active roster</h2>
+        <span class="strip-hint">Click any player for their last 10 games and upcoming schedule</span>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>Player</th><th class="num">Season avg</th><th class="num">L7 avg</th><th>Bucket</th><th>Status</th><th>Next 4d</th></tr></thead>
+          <tbody><tr class="clickable-row" onclick="openPlayerModal(4431736, 'past')">  <td><div class="row-player"><div class="avatar avatar-xs">  <img src="https://a.espncdn.com/i/headshots/nba/players/full/4431736.png" alt="Toumani Camara" loading="lazy"        onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">  <span class="avatar-fb" style="display:none">TC</span></div><div><strong>Toumani Camara</strong> <span class="sub">POR PF</span></div></div></td>  <td class="num"><strong>24.9</strong></td>  <td class="num">34.7</td>  <td>B5 Stream (22-28.5)</td>  <td>ACTIVE</td>  <td>Sat</td></tr><tr class="clickable-row" onclick="openPlayerModal(4395702, 'past')">  <td><div class="row-player"><div class="avatar avatar-xs">  <img src="https://a.espncdn.com/i/headshots/nba/players/full/4395702.png" alt="Isaiah Joe" loading="lazy"        onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">  <span class="avatar-fb" style="display:none">IJ</span></div><div><strong>Isaiah Joe</strong> <span class="sub">DET SG</span></div></div></td>  <td class="num"><strong>27.7</strong></td>  <td class="num">45.7</td>  <td>B5 Stream (22-28.5)</td>  <td>ACTIVE</td>  <td>Sat</td></tr><tr class="clickable-row" onclick="openPlayerModal(5041955, 'past')">  <td><div class="row-player"><div class="avatar avatar-xs">  <img src="https://a.espncdn.com/i/headshots/nba/players/full/5041955.png" alt="Darryn Peterson" loading="lazy"        onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">  <span class="avatar-fb" style="display:none">DP</span></div><div><strong>Darryn Peterson</strong> <span class="sub">UTAH SG</span></div></div></td>  <td class="num"><strong>31.3</strong></td>  <td class="num">39.0</td>  <td>B4 Healthy-Hold/Churn (28.5-31.5)</td>  <td>ACTIVE</td>  <td>Sun</td></tr><tr class="clickable-row" onclick="openPlayerModal(4066383, 'past')">  <td><div class="row-player"><div class="avatar avatar-xs">  <img src="https://a.espncdn.com/i/headshots/nba/players/full/4066383.png" alt="Miles Bridges" loading="lazy"        onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">  <span class="avatar-fb" style="display:none">MB</span></div><div><strong>Miles Bridges</strong> <span class="sub">PHX SF</span></div></div></td>  <td class="num"><strong>32.4</strong></td>  <td class="num">29.0</td>  <td>B3 Hold-Short-Inj (31.5-35)</td>  <td>ACTIVE</td>  <td>Sun</td></tr><tr class="clickable-row" onclick="openPlayerModal(4397688, 'past')">  <td><div class="row-player"><div class="avatar avatar-xs">  <img src="https://a.espncdn.com/i/headshots/nba/players/full/4397688.png" alt="Trey Murphy III" loading="lazy"        onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">  <span class="avatar-fb" style="display:none">TM</span></div><div><strong>Trey Murphy III</strong> <span class="sub">NO SF</span></div></div></td>  <td class="num"><strong>32.7</strong></td>  <td class="num">37.0</td>  <td>B3 Hold-Short-Inj (31.5-35)</td>  <td>ACTIVE</td>  <td>Mon</td></tr><tr class="clickable-row" onclick="openPlayerModal(4845367, 'past')">  <td><div class="row-player"><div class="avatar avatar-xs">  <img src="https://a.espncdn.com/i/headshots/nba/players/full/4845367.png" alt="Stephon Castle" loading="lazy"        onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">  <span class="avatar-fb" style="display:none">SC</span></div><div><strong>Stephon Castle</strong> <span class="sub">SA PG</span></div></div></td>  <td class="num"><strong>37.1</strong></td>  <td class="num">48.0</td>  <td>B2 Core (35-40)</td>  <td>ACTIVE</td>  <td>Off next 4d</td></tr><tr class="clickable-row" onclick="openPlayerModal(5142620, 'past')">  <td><div class="row-player"><div class="avatar avatar-xs">  <img src="https://a.espncdn.com/i/headshots/nba/players/full/5142620.png" alt="Darius Acuff Jr." loading="lazy"        onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">  <span class="avatar-fb" style="display:none">DA</span></div><div><strong>Darius Acuff Jr.</strong> <span class="sub">SAC PG</span></div></div></td>  <td class="num"><strong>37.8</strong></td>  <td class="num">45.7</td>  <td>B2 Core (35-40)</td>  <td>ACTIVE</td>  <td>Sun</td></tr><tr class="clickable-row" onclick="openPlayerModal(4431678, 'past')">  <td><div class="row-player"><div class="avatar avatar-xs">  <img src="https://a.espncdn.com/i/headshots/nba/players/full/4431678.png" alt="Tyrese Maxey" loading="lazy"        onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">  <span class="avatar-fb" style="display:none">TM</span></div><div><strong>Tyrese Maxey</strong> <span class="sub">PHI PG</span></div></div></td>  <td class="num"><strong>42.3</strong></td>  <td class="num">40.8</td>  <td>B1 Keep-Always (40+)</td>  <td>ACTIVE</td>  <td>Off next 4d</td></tr><tr class="clickable-row" onclick="openPlayerModal(3908809, 'past')">  <td><div class="row-player"><div class="avatar avatar-xs">  <img src="https://a.espncdn.com/i/headshots/nba/players/full/3908809.png" alt="Donovan Mitchell" loading="lazy"        onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">  <span class="avatar-fb" style="display:none">DM</span></div><div><strong>Donovan Mitchell</strong> <span class="sub">CLE SG</span></div></div></td>  <td class="num"><strong>43.0</strong></td>  <td class="num">44.0</td>  <td>B1 Keep-Always (40+)</td>  <td>ACTIVE</td>  <td>Sun</td></tr><tr class="clickable-row" onclick="openPlayerModal(3136195, 'past')">  <td><div class="row-player"><div class="avatar avatar-xs">  <img src="https://a.espncdn.com/i/headshots/nba/players/full/3136195.png" alt="Karl-Anthony Towns" loading="lazy"        onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">  <span class="avatar-fb" style="display:none">KT</span></div><div><strong>Karl-Anthony Towns</strong> <span class="sub">NY C</span></div></div></td>  <td class="num"><strong>46.4</strong></td>  <td class="num">48.0</td>  <td>B1 Keep-Always (40+)</td>  <td>DAY_TO_DAY</td>  <td>Sun</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <span>team-krasovsky 2027 (League 379471602, Team 7)</span>
+      <span>Latest snapshot only — auto-replaced on every scheduled run</span>
+    </footer>
+  </main>
+
+  <div id="modal-backdrop" class="modal-backdrop" hidden onclick="if(event.target===this)closeModal()">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <div id="modal-id" class="modal-id"></div>
+        <button type="button" class="modal-close" onclick="closeModal()" aria-label="Close">&times;</button>
+      </div>
+      <div id="modal-tabs" class="tabs"></div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script id="radar-data" type="application/json">{"day_summary": [{"date": "2026-12-05", "started": 2, "open_slots": 5, "starters": [{"name": "Isaiah Joe", "id": 4395702, "team": "DET", "proj": 25.5}, {"name": "Toumani Camara", "id": 4431736, "team": "POR", "proj": 27.8}]}, {"date": "2026-12-06", "started": 5, "open_slots": 2, "starters": [{"name": "Donovan Mitchell", "id": 3908809, "team": "CLE", "proj": 45.9}, {"name": "Darryn Peterson", "id": 5041955, "team": "UTAH", "proj": 34.8}, {"name": "Karl-Anthony Towns", "id": 3136195, "team": "NY", "proj": 40.2}, {"name": "Darius Acuff Jr.", "id": 5142620, "team": "SAC", "proj": 39.3}, {"name": "Miles Bridges", "id": 4066383, "team": "PHX", "proj": 32.3}]}, {"date": "2026-12-07", "started": 1, "open_slots": 6, "starters": [{"name": "Trey Murphy III", "id": 4397688, "team": "NO", "proj": 37.7}]}, {"date": "2026-12-08", "started": 0, "open_slots": 7, "starters": []}, {"date": "2026-12-09", "started": 0, "open_slots": 7, "starters": []}, {"date": "2026-12-10", "started": 6, "open_slots": 1, "starters": [{"name": "Donovan Mitchell", "id": 3908809, "team": "CLE", "proj": 50.0}, {"name": "Trey Murphy III", "id": 4397688, "team": "NO", "proj": 35.3}, {"name": "Miles Bridges", "id": 4066383, "team": "PHX", "proj": 32.8}, {"name": "Karl-Anthony Towns", "id": 3136195, "team": "NY", "proj": 34.3}, {"name": "Darius Acuff Jr.", "id": 5142620, "team": "SAC", "proj": 36.1}, {"name": "Darryn Peterson", "id": 5041955, "team": "UTAH", "proj": 30.3}]}, {"date": "2026-12-11", "started": 0, "open_slots": 7, "starters": []}], "my_roster": [{"id": 4431736, "name": "Toumani Camara", "team": "POR", "pos": "PF", "szn": 24.9, "l7_avg": 34.7, "avail_pct": 100, "inj": "ACTIVE", "bucket": "B5 Stream (22-28.5)", "next_4d_days": ["Sat"], "next_7d_dates": ["2026-12-05"], "next_games_7d": [{"day": "Sat", "date": "2026-12-05", "opp": "MEM", "proj": 27.8, "p20": 16, "p80": 40, "b2b": false}], "recent_games": [{"date": "2026-11-16", "opp": "MIN", "fp": 3.0, "min": 26, "pts": 3, "reb": 0, "ast": 0, "stl": 1, "blk": 1, "fgm": 1, "fga": 10}, {"date": "2026-11-17", "opp": "MIN", "fp": 14.0, "min": 33, "pts": 10, "reb": 8, "ast": 1, "stl": 1, "blk": 0, "fgm": 4, "fga": 16}, {"date": "2026-11-19", "opp": "MIL", "fp": 53.0, "min": 37, "pts": 18, "reb": 6, "ast": 4, "stl": 2, "blk": 3, "fgm": 6, "fga": 11}, {"date": "2026-11-21", "opp": "NY", "fp": 4.0, "min": 35, "pts": 6, "reb": 5, "ast": 0, "stl": 0, "blk": 1, "fgm": 2, "fga": 10}, {"date": "2026-11-23", "opp": "PHI", "fp": 11.0, "min": 29, "pts": 5, "reb": 5, "ast": 3, "stl": 0, "blk": 0, "fgm": 2, "fga": 8}, {"date": "2026-11-25", "opp": "SA", "fp": 16.0, "min": 31, "pts": 8, "reb": 4, "ast": 2, "stl": 1, "blk": 0, "fgm": 2, "fga": 6}, {"date": "2026-11-27", "opp": "GS", "fp": 45.0, "min": 31, "pts": 20, "reb": 8, "ast": 2, "stl": 2, "blk": 0, "fgm": 7, "fga": 13}, {"date": "2026-11-29", "opp": "NO", "fp": 14.0, "min": 33, "pts": 6, "reb": 5, "ast": 1, "stl": 0, "blk": 2, "fgm": 2, "fga": 9}, {"date": "2026-12-01", "opp": "MIN", "fp": 42.0, "min": 38, "pts": 26, "reb": 4, "ast": 0, "stl": 1, "blk": 0, "fgm": 10, "fga": 16}, {"date": "2026-12-03", "opp": "UTAH", "fp": 48.0, "min": 34, "pts": 18, "reb": 8, "ast": 1, "stl": 4, "blk": 1, "fgm": 7, "fga": 12}]}, {"id": 4395702, "name": "Isaiah Joe", "team": "DET", "pos": "SG", "szn": 27.7, "l7_avg": 45.7, "avail_pct": 52, "inj": "ACTIVE", "bucket": "B5 Stream (22-28.5)", "next_4d_days": ["Sat"], "next_7d_dates": ["2026-12-05"], "next_games_7d": [{"day": "Sat", "date": "2026-12-05", "opp": "BOS", "proj": 25.5, "p20": 12, "p80": 39, "b2b": false}], "recent_games": [{"date": "2026-10-23", "opp": "MIA", "fp": 14.0, "min": 18, "pts": 12, "reb": 3, "ast": 1, "stl": 0, "blk": 0, "fgm": 4, "fga": 9}, {"date": "2026-10-25", "opp": "PHI", "fp": 2.0, "min": 4, "pts": 2, "reb": 0, "ast": 0, "stl": 0, "blk": 0, "fgm": 1, "fga": 1}, {"date": "2026-11-18", "opp": "NO", "fp": 23.0, "min": 16, "pts": 11, "reb": 2, "ast": 2, "stl": 1, "blk": 0, "fgm": 3, "fga": 6}, {"date": "2026-11-20", "opp": "TOR", "fp": 4.0, "min": 18, "pts": 9, "reb": 1, "ast": 0, "stl": 0, "blk": 0, "fgm": 2, "fga": 7}, {"date": "2026-11-22", "opp": "ATL", "fp": 41.0, "min": 26, "pts": 19, "reb": 2, "ast": 3, "stl": 3, "blk": 0, "fgm": 7, "fga": 15}, {"date": "2026-11-24", "opp": "ORL", "fp": 31.0, "min": 30, "pts": 21, "reb": 4, "ast": 0, "stl": 1, "blk": 0, "fgm": 8, "fga": 15}, {"date": "2026-11-27", "opp": "MIL", "fp": 37.0, "min": 27, "pts": 22, "reb": 1, "ast": 3, "stl": 1, "blk": 0, "fgm": 7, "fga": 15}, {"date": "2026-11-29", "opp": "ORL", "fp": 42.0, "min": 33, "pts": 23, "reb": 2, "ast": 4, "stl": 1, "blk": 0, "fgm": 7, "fga": 12}, {"date": "2026-11-30", "opp": "DEN", "fp": 67.0, "min": 31, "pts": 18, "reb": 8, "ast": 10, "stl": 3, "blk": 2, "fgm": 6, "fga": 13}, {"date": "2026-12-02", "opp": "MEM", "fp": 28.0, "min": 36, "pts": 15, "reb": 0, "ast": 1, "stl": 4, "blk": 0, "fgm": 4, "fga": 11}]}, {"id": 5041955, "name": "Darryn Peterson", "team": "UTAH", "pos": "SG", "szn": 31.3, "l7_avg": 39.0, "avail_pct": 100, "inj": "ACTIVE", "bucket": "B4 Healthy-Hold/Churn (28.5-31.5)", "next_4d_days": ["Sun"], "next_7d_dates": ["2026-12-06", "2026-12-10"], "next_games_7d": [{"day": "Sun", "date": "2026-12-06", "opp": "MIL", "proj": 34.8, "p20": 24, "p80": 46, "b2b": false}, {"day": "Thu", "date": "2026-12-10", "opp": "LAL", "proj": 30.3, "p20": 19, "p80": 42, "b2b": false}], "recent_games": [{"date": "2026-11-15", "opp": "SA", "fp": 31.0, "min": 34, "pts": 17, "reb": 5, "ast": 4, "stl": 1, "blk": 1, "fgm": 7, "fga": 20}, {"date": "2026-11-17", "opp": "LAC", "fp": 16.0, "min": 31, "pts": 13, "reb": 5, "ast": 2, "stl": 1, "blk": 0, "fgm": 3, "fga": 10}, {"date": "2026-11-18", "opp": "LAL", "fp": 14.0, "min": 19, "pts": 11, "reb": 1, "ast": 3, "stl": 0, "blk": 0, "fgm": 3, "fga": 5}, {"date": "2026-11-20", "opp": "PHX", "fp": 48.0, "min": 32, "pts": 20, "reb": 10, "ast": 8, "stl": 2, "blk": 1, "fgm": 7, "fga": 20}, {"date": "2026-11-22", "opp": "DAL", "fp": 8.0, "min": 25, "pts": 6, "reb": 3, "ast": 5, "stl": 0, "blk": 0, "fgm": 3, "fga": 9}, {"date": "2026-11-23", "opp": "LAL", "fp": 27.0, "min": 29, "pts": 13, "reb": 6, "ast": 5, "stl": 1, "blk": 0, "fgm": 6, "fga": 13}, {"date": "2026-11-27", "opp": "DEN", "fp": 34.0, "min": 34, "pts": 20, "reb": 5, "ast": 3, "stl": 1, "blk": 1, "fgm": 7, "fga": 15}, {"date": "2026-11-29", "opp": "PHX", "fp": 20.0, "min": 33, "pts": 19, "reb": 3, "ast": 2, "stl": 1, "blk": 0, "fgm": 6, "fga": 14}, {"date": "2026-12-01", "opp": "GS", "fp": 46.0, "min": 40, "pts": 19, "reb": 5, "ast": 4, "stl": 2, "blk": 2, "fgm": 5, "fga": 8}, {"date": "2026-12-03", "opp": "POR", "fp": 51.0, "min": 37, "pts": 22, "reb": 2, "ast": 3, "stl": 1, "blk": 6, "fgm": 7, "fga": 16}]}, {"id": 4066383, "name": "Miles Bridges", "team": "PHX", "pos": "SF", "szn": 32.4, "l7_avg": 29.0, "avail_pct": 100, "inj": "ACTIVE", "bucket": "B3 Hold-Short-Inj (31.5-35)", "next_4d_days": ["Sun"], "next_7d_dates": ["2026-12-06", "2026-12-10"], "next_games_7d": [{"day": "Sun", "date": "2026-12-06", "opp": "HOU", "proj": 32.3, "p20": 21, "p80": 44, "b2b": false}, {"day": "Thu", "date": "2026-12-10", "opp": "OKC", "proj": 32.8, "p20": 22, "p80": 44, "b2b": false}], "recent_games": [{"date": "2026-11-15", "opp": "LAL", "fp": 26.0, "min": 24, "pts": 14, "reb": 3, "ast": 3, "stl": 0, "blk": 0, "fgm": 6, "fga": 10}, {"date": "2026-11-16", "opp": "DEN", "fp": 35.0, "min": 29, "pts": 16, "reb": 8, "ast": 2, "stl": 1, "blk": 1, "fgm": 7, "fga": 15}, {"date": "2026-11-18", "opp": "SAC", "fp": 42.0, "min": 29, "pts": 13, "reb": 6, "ast": 5, "stl": 1, "blk": 1, "fgm": 6, "fga": 8}, {"date": "2026-11-20", "opp": "UTAH", "fp": 45.0, "min": 25, "pts": 18, "reb": 9, "ast": 4, "stl": 1, "blk": 1, "fgm": 7, "fga": 12}, {"date": "2026-11-23", "opp": "NO", "fp": 39.0, "min": 35, "pts": 14, "reb": 11, "ast": 5, "stl": 3, "blk": 0, "fgm": 4, "fga": 8}, {"date": "2026-11-25", "opp": "HOU", "fp": 12.0, "min": 25, "pts": 2, "reb": 8, "ast": 4, "stl": 0, "blk": 0, "fgm": 1, "fga": 8}, {"date": "2026-11-27", "opp": "DAL", "fp": 18.0, "min": 30, "pts": 13, "reb": 5, "ast": 0, "stl": 0, "blk": 0, "fgm": 5, "fga": 9}, {"date": "2026-11-29", "opp": "UTAH", "fp": 23.0, "min": 31, "pts": 14, "reb": 7, "ast": 1, "stl": 0, "blk": 1, "fgm": 6, "fga": 13}, {"date": "2026-12-01", "opp": "LAC", "fp": 34.0, "min": 32, "pts": 18, "reb": 6, "ast": 4, "stl": 1, "blk": 0, "fgm": 8, "fga": 14}, {"date": "2026-12-02", "opp": "SAC", "fp": 30.0, "min": 28, "pts": 13, "reb": 4, "ast": 4, "stl": 1, "blk": 0, "fgm": 5, "fga": 8}]}, {"id": 4397688, "name": "Trey Murphy III", "team": "NO", "pos": "SF", "szn": 32.7, "l7_avg": 37.0, "avail_pct": 61, "inj": "ACTIVE", "bucket": "B3 Hold-Short-Inj (31.5-35)", "next_4d_days": ["Mon"], "next_7d_dates": ["2026-12-07", "2026-12-10"], "next_games_7d": [{"day": "Mon", "date": "2026-12-07", "opp": "GS", "proj": 37.7, "p20": 27, "p80": 48, "b2b": false}, {"day": "Thu", "date": "2026-12-10", "opp": "BKN", "proj": 35.3, "p20": 25, "p80": 46, "b2b": false}], "recent_games": [{"date": "2026-10-29", "opp": "SAC", "fp": 33.0, "min": 32, "pts": 19, "reb": 5, "ast": 3, "stl": 1, "blk": 0, "fgm": 6, "fga": 12}, {"date": "2026-10-31", "opp": "ATL", "fp": 33.0, "min": 29, "pts": 15, "reb": 5, "ast": 5, "stl": 1, "blk": 1, "fgm": 4, "fga": 10}, {"date": "2026-11-02", "opp": "MEM", "fp": 35.0, "min": 40, "pts": 18, "reb": 5, "ast": 5, "stl": 0, "blk": 0, "fgm": 5, "fga": 11}, {"date": "2026-11-06", "opp": "MIN", "fp": 32.0, "min": 34, "pts": 10, "reb": 4, "ast": 5, "stl": 2, "blk": 1, "fgm": 3, "fga": 7}, {"date": "2026-11-08", "opp": "LAC", "fp": 42.0, "min": 30, "pts": 26, "reb": 7, "ast": 3, "stl": 1, "blk": 0, "fgm": 9, "fga": 17}, {"date": "2026-11-20", "opp": "OKC", "fp": 37.0, "min": 29, "pts": 17, "reb": 4, "ast": 1, "stl": 2, "blk": 1, "fgm": 5, "fga": 10}, {"date": "2026-11-23", "opp": "PHX", "fp": 23.0, "min": 35, "pts": 9, "reb": 9, "ast": 2, "stl": 2, "blk": 0, "fgm": 4, "fga": 14}, {"date": "2026-11-27", "opp": "LAC", "fp": 54.0, "min": 34, "pts": 25, "reb": 2, "ast": 0, "stl": 6, "blk": 0, "fgm": 9, "fga": 16}, {"date": "2026-11-29", "opp": "POR", "fp": 51.0, "min": 35, "pts": 30, "reb": 5, "ast": 3, "stl": 1, "blk": 0, "fgm": 9, "fga": 16}, {"date": "2026-12-02", "opp": "LAL", "fp": 23.0, "min": 35, "pts": 21, "reb": 6, "ast": 3, "stl": 1, "blk": 0, "fgm": 6, "fga": 17}]}, {"id": 4845367, "name": "Stephon Castle", "team": "SA", "pos": "PG", "szn": 37.1, "l7_avg": 48.0, "avail_pct": 96, "inj": "ACTIVE", "bucket": "B2 Core (35-40)", "next_4d_days": [], "next_7d_dates": [], "next_games_7d": [], "recent_games": [{"date": "2026-11-15", "opp": "UTAH", "fp": 54.0, "min": 35, "pts": 20, "reb": 4, "ast": 9, "stl": 4, "blk": 0, "fgm": 6, "fga": 11}, {"date": "2026-11-17", "opp": "DET", "fp": 15.0, "min": 31, "pts": 10, "reb": 2, "ast": 7, "stl": 0, "blk": 0, "fgm": 3, "fga": 11}, {"date": "2026-11-19", "opp": "LAC", "fp": 55.0, "min": 33, "pts": 21, "reb": 6, "ast": 12, "stl": 4, "blk": 0, "fgm": 7, "fga": 12}, {"date": "2026-11-21", "opp": "NO", "fp": 37.0, "min": 29, "pts": 19, "reb": 3, "ast": 6, "stl": 0, "blk": 0, "fgm": 7, "fga": 12}, {"date": "2026-11-23", "opp": "SAC", "fp": 53.0, "min": 37, "pts": 28, "reb": 8, "ast": 11, "stl": 0, "blk": 0, "fgm": 9, "fga": 23}, {"date": "2026-11-25", "opp": "POR", "fp": 34.0, "min": 34, "pts": 20, "reb": 6, "ast": 9, "stl": 0, "blk": 0, "fgm": 6, "fga": 18}, {"date": "2026-11-27", "opp": "LAL", "fp": 56.0, "min": 36, "pts": 26, "reb": 4, "ast": 9, "stl": 2, "blk": 1, "fgm": 10, "fga": 15}, {"date": "2026-11-29", "opp": "BOS", "fp": 47.0, "min": 31, "pts": 17, "reb": 4, "ast": 9, "stl": 0, "blk": 1, "fgm": 6, "fga": 11}, {"date": "2026-11-30", "opp": "MIL", "fp": 60.0, "min": 36, "pts": 27, "reb": 11, "ast": 8, "stl": 1, "blk": 2, "fgm": 10, "fga": 22}, {"date": "2026-12-04", "opp": "DAL", "fp": 37.0, "min": 34, "pts": 14, "reb": 9, "ast": 4, "stl": 2, "blk": 1, "fgm": 4, "fga": 10}]}, {"id": 5142620, "name": "Darius Acuff Jr.", "team": "SAC", "pos": "PG", "szn": 37.8, "l7_avg": 45.7, "avail_pct": 100, "inj": "ACTIVE", "bucket": "B2 Core (35-40)", "next_4d_days": ["Sun"], "next_7d_dates": ["2026-12-06", "2026-12-10"], "next_games_7d": [{"day": "Sun", "date": "2026-12-06", "opp": "DEN", "proj": 39.3, "p20": 27, "p80": 51, "b2b": false}, {"day": "Thu", "date": "2026-12-10", "opp": "MIN", "proj": 36.1, "p20": 24, "p80": 48, "b2b": false}], "recent_games": [{"date": "2026-11-13", "opp": "POR", "fp": 29.0, "min": 35, "pts": 17, "reb": 4, "ast": 6, "stl": 2, "blk": 0, "fgm": 6, "fga": 19}, {"date": "2026-11-15", "opp": "OKC", "fp": 17.0, "min": 33, "pts": 26, "reb": 0, "ast": 6, "stl": 0, "blk": 0, "fgm": 10, "fga": 25}, {"date": "2026-11-18", "opp": "PHX", "fp": 60.0, "min": 35, "pts": 36, "reb": 4, "ast": 6, "stl": 0, "blk": 2, "fgm": 11, "fga": 22}, {"date": "2026-11-20", "opp": "LAL", "fp": 30.0, "min": 36, "pts": 18, "reb": 1, "ast": 12, "stl": 1, "blk": 0, "fgm": 8, "fga": 23}, {"date": "2026-11-21", "opp": "BOS", "fp": 32.0, "min": 40, "pts": 21, "reb": 6, "ast": 8, "stl": 0, "blk": 0, "fgm": 7, "fga": 23}, {"date": "2026-11-23", "opp": "SA", "fp": 15.0, "min": 33, "pts": 12, "reb": 1, "ast": 4, "stl": 0, "blk": 0, "fgm": 5, "fga": 14}, {"date": "2026-11-25", "opp": "GS", "fp": 30.0, "min": 37, "pts": 22, "reb": 4, "ast": 9, "stl": 0, "blk": 0, "fgm": 9, "fga": 24}, {"date": "2026-11-29", "opp": "MIN", "fp": 40.0, "min": 38, "pts": 31, "reb": 6, "ast": 5, "stl": 0, "blk": 0, "fgm": 11, "fga": 25}, {"date": "2026-11-30", "opp": "NO", "fp": 57.0, "min": 40, "pts": 32, "reb": 2, "ast": 7, "stl": 2, "blk": 0, "fgm": 14, "fga": 25}, {"date": "2026-12-02", "opp": "PHX", "fp": 40.0, "min": 34, "pts": 23, "reb": 3, "ast": 4, "stl": 1, "blk": 1, "fgm": 8, "fga": 22}]}, {"id": 4431678, "name": "Tyrese Maxey", "team": "PHI", "pos": "PG", "szn": 42.3, "l7_avg": 40.8, "avail_pct": 96, "inj": "ACTIVE", "bucket": "B1 Keep-Always (40+)", "next_4d_days": [], "next_7d_dates": [], "next_games_7d": [], "recent_games": [{"date": "2026-11-15", "opp": "IND", "fp": 48.0, "min": 36, "pts": 27, "reb": 4, "ast": 6, "stl": 1, "blk": 0, "fgm": 9, "fga": 19}, {"date": "2026-11-16", "opp": "BKN", "fp": 47.0, "min": 35, "pts": 24, "reb": 1, "ast": 9, "stl": 1, "blk": 0, "fgm": 7, "fga": 12}, {"date": "2026-11-21", "opp": "MIL", "fp": 27.0, "min": 36, "pts": 17, "reb": 4, "ast": 4, "stl": 0, "blk": 1, "fgm": 4, "fga": 11}, {"date": "2026-11-23", "opp": "POR", "fp": 28.0, "min": 35, "pts": 22, "reb": 2, "ast": 5, "stl": 0, "blk": 0, "fgm": 7, "fga": 16}, {"date": "2026-11-25", "opp": "MIA", "fp": 45.0, "min": 37, "pts": 30, "reb": 4, "ast": 6, "stl": 1, "blk": 0, "fgm": 12, "fga": 21}, {"date": "2026-11-27", "opp": "IND", "fp": 14.0, "min": 29, "pts": 14, "reb": 1, "ast": 6, "stl": 0, "blk": 0, "fgm": 3, "fga": 13}, {"date": "2026-11-28", "opp": "HOU", "fp": 26.0, "min": 26, "pts": 17, "reb": 2, "ast": 7, "stl": 0, "blk": 0, "fgm": 6, "fga": 15}, {"date": "2026-12-01", "opp": "MEM", "fp": 45.0, "min": 38, "pts": 29, "reb": 2, "ast": 4, "stl": 2, "blk": 0, "fgm": 10, "fga": 22}, {"date": "2026-12-02", "opp": "DEN", "fp": 64.0, "min": 33, "pts": 26, "reb": 11, "ast": 7, "stl": 4, "blk": 0, "fgm": 7, "fga": 18}, {"date": "2026-12-04", "opp": "ATL", "fp": 28.0, "min": 40, "pts": 15, "reb": 4, "ast": 4, "stl": 3, "blk": 0, "fgm": 5, "fga": 21}]}, {"id": 3908809, "name": "Donovan Mitchell", "team": "CLE", "pos": "SG", "szn": 43.0, "l7_avg": 44.0, "avail_pct": 95, "inj": "ACTIVE", "bucket": "B1 Keep-Always (40+)", "next_4d_days": ["Sun"], "next_7d_dates": ["2026-12-06", "2026-12-10"], "next_games_7d": [{"day": "Sun", "date": "2026-12-06", "opp": "ORL", "proj": 45.9, "p20": 35, "p80": 56, "b2b": false}, {"day": "Thu", "date": "2026-12-10", "opp": "MIA", "proj": 50.0, "p20": 40, "p80": 60, "b2b": false}], "recent_games": [{"date": "2026-11-11", "opp": "NY", "fp": 49.0, "min": 36, "pts": 23, "reb": 7, "ast": 6, "stl": 2, "blk": 1, "fgm": 8, "fga": 15}, {"date": "2026-11-13", "opp": "MIA", "fp": 37.0, "min": 33, "pts": 25, "reb": 4, "ast": 7, "stl": 0, "blk": 0, "fgm": 9, "fga": 21}, {"date": "2026-11-16", "opp": "CHI", "fp": 66.0, "min": 36, "pts": 39, "reb": 4, "ast": 4, "stl": 3, "blk": 0, "fgm": 16, "fga": 25}, {"date": "2026-11-18", "opp": "MEM", "fp": 45.0, "min": 35, "pts": 34, "reb": 4, "ast": 3, "stl": 1, "blk": 0, "fgm": 14, "fga": 27}, {"date": "2026-11-20", "opp": "IND", "fp": 24.0, "min": 29, "pts": 20, "reb": 3, "ast": 3, "stl": 0, "blk": 0, "fgm": 8, "fga": 17}, {"date": "2026-11-23", "opp": "CHI", "fp": 48.0, "min": 37, "pts": 28, "reb": 3, "ast": 5, "stl": 1, "blk": 2, "fgm": 8, "fga": 17}, {"date": "2026-11-25", "opp": "NY", "fp": 60.0, "min": 34, "pts": 30, "reb": 4, "ast": 4, "stl": 4, "blk": 2, "fgm": 12, "fga": 24}, {"date": "2026-11-29", "opp": "MIA", "fp": 54.0, "min": 35, "pts": 27, "reb": 4, "ast": 9, "stl": 5, "blk": 0, "fgm": 9, "fga": 21}, {"date": "2026-12-01", "opp": "IND", "fp": 31.0, "min": 36, "pts": 27, "reb": 1, "ast": 3, "stl": 1, "blk": 0, "fgm": 11, "fga": 25}, {"date": "2026-12-03", "opp": "CHI", "fp": 47.0, "min": 36, "pts": 22, "reb": 6, "ast": 4, "stl": 3, "blk": 1, "fgm": 9, "fga": 21}]}, {"id": 3136195, "name": "Karl-Anthony Towns", "team": "NY", "pos": "C", "szn": 46.4, "l7_avg": 48.0, "avail_pct": 91, "inj": "DAY_TO_DAY", "bucket": "B1 Keep-Always (40+)", "next_4d_days": ["Sun"], "next_7d_dates": ["2026-12-06", "2026-12-10"], "next_games_7d": [{"day": "Sun", "date": "2026-12-06", "opp": "WSH", "proj": 50.3, "p20": 41, "p80": 60, "b2b": false}, {"day": "Thu", "date": "2026-12-10", "opp": "CHA", "proj": 42.9, "p20": 33, "p80": 52, "b2b": false}], "recent_games": [{"date": "2026-11-11", "opp": "CLE", "fp": 53.0, "min": 34, "pts": 21, "reb": 11, "ast": 8, "stl": 0, "blk": 1, "fgm": 7, "fga": 11}, {"date": "2026-11-13", "opp": "IND", "fp": 59.0, "min": 34, "pts": 23, "reb": 15, "ast": 5, "stl": 3, "blk": 0, "fgm": 9, "fga": 19}, {"date": "2026-11-15", "opp": "TOR", "fp": 47.0, "min": 43, "pts": 28, "reb": 17, "ast": 3, "stl": 1, "blk": 0, "fgm": 10, "fga": 21}, {"date": "2026-11-17", "opp": "TOR", "fp": 54.0, "min": 36, "pts": 16, "reb": 16, "ast": 8, "stl": 1, "blk": 0, "fgm": 7, "fga": 9}, {"date": "2026-11-19", "opp": "MIN", "fp": 46.0, "min": 33, "pts": 22, "reb": 12, "ast": 4, "stl": 0, "blk": 3, "fgm": 9, "fga": 20}, {"date": "2026-11-22", "opp": "IND", "fp": 75.0, "min": 29, "pts": 30, "reb": 13, "ast": 5, "stl": 3, "blk": 2, "fgm": 9, "fga": 14}, {"date": "2026-11-25", "opp": "CLE", "fp": 48.0, "min": 33, "pts": 12, "reb": 10, "ast": 7, "stl": 1, "blk": 3, "fgm": 4, "fga": 8}, {"date": "2026-11-27", "opp": "MIA", "fp": 36.0, "min": 34, "pts": 19, "reb": 10, "ast": 4, "stl": 0, "blk": 1, "fgm": 7, "fga": 12}, {"date": "2026-11-29", "opp": "ATL", "fp": 45.0, "min": 33, "pts": 27, "reb": 11, "ast": 4, "stl": 1, "blk": 1, "fgm": 10, "fga": 24}, {"date": "2026-12-01", "opp": "CHI", "fp": 51.0, "min": 32, "pts": 23, "reb": 13, "ast": 7, "stl": 0, "blk": 1, "fgm": 10, "fga": 15}]}], "players": {"6430": {"id": 6430, "name": "Jimmy Butler III", "team": "GS", "pos": "SF", "szn": 0.0, "l7_avg": 0, "avail_pct": 0, "p_miss_any": 0, "recent_games": [], "next_games_7d": [], "drop_options_7d": [{"drop": "Isaiah Joe", "drop_szn": 27.7, "drop_days": ["Sat"], "drop_games": 1, "avg_fp_gain": 11.1, "net_games": -1, "net_fp": -25.5}, {"drop": "Toumani Camara", "drop_szn": 24.9, "drop_days": ["Sat"], "drop_games": 1, "avg_fp_gain": 13.9, "net_games": -1, "net_fp": -27.8}, {"drop": "Darryn Peterson", "drop_szn": 31.3, "drop_days": ["Sun", "Thu"], "drop_games": 2, "avg_fp_gain": 7.5, "net_games": -2, "net_fp": -65.1}], "is_mine": false}, "4066336": {"id": 4066336, "name": "Lauri Markkanen", "team": "UTAH", "pos": "PF", "szn": 30.6, "l7_avg": 0, "avail_pct": 35, "p_miss_any": 0, "recent_games": [{"date": "2026-10-21", "opp": "MEM", "fp": 26.0, "min": 36, "pts": 18, "reb": 9, "ast": 3, "stl": 0, "blk": 1, "fgm": 4, "fga": 13}, {"date": "2026-10-23", "opp": "NO", "fp": 33.0, "min": 34, "pts": 16, "reb": 6, "ast": 3, "stl": 1, "blk": 0, "fgm": 6, "fga": 13}, {"date": "2026-10-25", "opp": "LAL", "fp": 37.0, "min": 38, "pts": 28, "reb": 7, "ast": 1, "stl": 0, "blk": 0, "fgm": 9, "fga": 20}, {"date": "2026-10-26", "opp": "MEM", "fp": 0.0, "min": 6, "pts": 2, "reb": 0, "ast": 0, "stl": 0, "blk": 0, "fgm": 0, "fga": 2}, {"date": "2026-10-31", "opp": "POR", "fp": 26.0, "min": 29, "pts": 13, "reb": 6, "ast": 1, "stl": 2, "blk": 2, "fgm": 3, "fga": 14}, {"date": "2026-11-02", "opp": "SA", "fp": 44.0, "min": 31, "pts": 22, "reb": 8, "ast": 3, "stl": 1, "blk": 0, "fgm": 8, "fga": 16}, {"date": "2026-11-04", "opp": "NO", "fp": 45.0, "min": 39, "pts": 21, "reb": 10, "ast": 4, "stl": 1, "blk": 2, "fgm": 6, "fga": 15}, {"date": "2026-11-06", "opp": "DAL", "fp": 34.0, "min": 34, "pts": 24, "reb": 8, "ast": 1, "stl": 0, "blk": 0, "fgm": 8, "fga": 20}], "next_games_7d": [], "drop_options_7d": [{"drop": "Isaiah Joe", "drop_szn": 27.7, "drop_days": ["Sat"], "drop_games": 1, "avg_fp_gain": 11.0, "net_games": -1, "net_fp": -25.5}, {"drop": "Toumani Camara", "drop_szn": 24.9, "drop_days": ["Sat"], "drop_games": 1, "avg_fp_gain": 13.8, "net_games": -1, "net_fp": -27.8}, {"drop": "Darryn Peterson", "drop_szn": 31.3, "drop_days": ["Sun", "Thu"], "drop_games": 2, "avg_fp_gain": 7.4, "net_games": -2, "net_fp": -65.1}], "is_mine": false}, "6606": {"id": 6606, "name": "Damian Lillard", "team": "POR", "pos": "PG", "szn": 31.1, "l7_avg": 0, "avail_pct": 82, "p_miss_any": 0, "recent_games": [{"date": "2026-11-07", "opp": "SA", "fp": 21.0, "min": 20, "pts": 12, "reb": 0, "ast": 7, "stl": 0, "blk": 0, "fgm": 4, "fga": 8}, {"date": "2026-11-10", "opp": "OKC", "fp": 43.0, "min": 24, "pts": 25, "reb": 3, "ast": 3, "stl": 1, "blk": 0, "fgm": 8, "fga": 15}, {"date": "2026-11-11", "opp": "OKC", "fp": 25.0, "min": 32, "pts": 18, "reb": 3, "ast": 3, "stl": 1, "blk": 0, "fgm": 5, "fga": 14}, {"date": "2026-11-13", "opp": "SAC", "fp": 35.0, "min": 33, "pts": 29, "reb": 2, "ast": 6, "stl": 0, "blk": 0, "fgm": 6, "fga": 18}, {"date": "2026-11-16", "opp": "MIN", "fp": 14.0, "min": 24, "pts": 9, "reb": 2, "ast": 4, "stl": 0, "blk": 1, "fgm": 2, "fga": 15}, {"date": "2026-11-17", "opp": "MIN", "fp": 35.0, "min": 31, "pts": 25, "reb": 3, "ast": 5, "stl": 1, "blk": 0, "fgm": 8, "fga": 19}, {"date": "2026-11-19", "opp": "MIL", "fp": 37.0, "min": 35, "pts": 33, "reb": 6, "ast": 0, "stl": 0, "blk": 0, "fgm": 10, "fga": 18}, {"date": "2026-11-21", "opp": "NY", "fp": 21.0, "min": 33, "pts": 15, "reb": 3, "ast": 3, "stl": 0, "blk": 1, "fgm": 5, "fga": 16}, {"date": "2026-11-23", "opp": "PHI", "fp": 29.0, "min": 29, "pts": 18, "reb": 3, "ast": 5, "stl": 1, "blk": 0, "fgm": 4, "fga": 15}, {"date": "2026-11-25", "opp": "SA", "fp": 49.0, "min": 34, "pts": 29, "reb": 3, "ast": 7, "stl": 2, "blk": 0, "fgm": 7, "fga": 20}], "next_games_7d": [], "drop_options_7d": [{"drop": "Isaiah Joe", "drop_szn": 27.7, "drop_days": ["Sat"], "drop_games": 1, "avg_fp_gain": 10.9, "net_games": -1, "net_fp": -25.5}, {"drop": "Toumani Camara", "drop_szn": 24.9, "drop_days": ["Sat"], "drop_games": 1, "avg_fp_gain": 13.7, "net_games": -1, "net_fp": -27.8}, {"drop": "Darryn Peterson", "drop_szn": 31.3, "drop_days": ["Sun", "Thu"], "drop_games": 2, "avg_fp_gain": 7.3, "net_games": -2, "net_fp": -65.1}], "is_mine": false}, "4277961": {"id": 4277961, "name": "Jaren Jackson Jr.", "team": "UTAH", "pos": "C", "szn": 25.2, "l7_avg": 0, "avail_pct": 17, "p_miss_any": 0, "recent_games": [{"date": "2026-10-21", "opp": "MEM", "fp": 29.0, "min": 28, "pts": 15, "reb": 5, "ast": 2, "stl": 1, "blk": 2, "fgm": 6, "fga": 10}, {"date": "2026-10-23", "opp": "NO", "fp": 45.0, "min": 33, "pts": 24, "reb": 10, "ast": 3, "stl": 0, "blk": 3, "fgm": 7, "fga": 15}, {"date": "2026-10-25", "opp": "LAL", "fp": 16.0, "min": 33, "pts": 20, "reb": 2, "ast": 1, "stl": 0, "blk": 0, "fgm": 7, "fga": 14}, {"date": "2026-10-26", "opp": "MEM", "fp": 11.0, "min": 10, "pts": 6, "reb": 3, "ast": 2, "stl": 0, "blk": 0, "fgm": 2, "fga": 5}], "next_games_7d": [], "drop_options_7d": [{"drop": "Isaiah Joe", "drop_szn": 27.7, "drop_days": ["Sat"], "drop_games": 1, "avg_fp_gain": 10.4, "net_games": -1, "net_fp": -25.5}, {"drop": "Toumani Camara", "drop_szn": 24.9, "drop_days": ["Sat"], "drop_games": 1, "avg_fp_gain": 13.2, "net_games": -1, "net_fp": -27.8}, {"drop": "Darryn Peterson", "drop_szn": 31.3, "drop_days": ["Sun", "Thu"], "drop_games": 2, "avg_fp_gain": 6.8, "net_games": -2, "net_fp": -65.1}], "is_mine": false}, "4433255": {"id": 4433255, "name": "Chet Holmgren", "team": "OKC", "pos": "C", "szn": 34.3, "l7_avg": 0, "avail_pct": 14, "p_miss_any": 0, "recent_games": [{"date": "2026-10-20", "opp": "SA", "fp": 37.0, "min": 31, "pts": 14, "reb": 7, "ast": 2, "stl": 0, "blk": 4, "fgm": 3, "fga": 8}, {"date": "2026-10-22", "opp": "DEN", "fp": 48.0, "min": 28, "pts": 12, "reb": 17, "ast": 2, "stl": 1, "blk": 4, "fgm": 5, "fga": 9}, {"date": "2026-10-25", "opp": "LAC", "fp": 18.0, "min": 31, "pts": 10, "reb": 4, "ast": 0, "stl": 1, "blk": 1, "fgm": 3, "fga": 10}], "next_games_7d": [], "drop_options_7d": [{"drop": "Isaiah Joe", "drop_szn": 27.7, "drop_days": ["Sat"], "drop_games": 1, "avg_fp_gain": 10.2, "net_games": -1, "net_fp": -25.5}, {"drop": "Toumani Camara", "drop_szn": 24.9, "drop_days": ["Sat"], "drop_games": 1, "avg_fp_gain": 13.0, "net_games": -1, "net_fp": -27.8}, {"drop": "Darryn Peterson", "drop_szn": 31.3, "drop_days": ["Sun", "Thu"], "drop_games": 2, "avg_fp_gain": 6.6, "net_games": -2, "net_fp": -65.1}], "is_mine": false}, "3032976": {"id": 3032976, "name": "Rudy Gobert", "team": "MIN", "pos": "C", "szn": 24.0, "l7_avg": 0, "avail_pct": 91, "p_miss_any": 42, "recent_games": [{"date": "2026-11-14", "opp": "CHI", "fp": 13.0, "min": 27, "pts": 1, "reb": 10, "ast": 4, "stl": 0, "blk": 1, "fgm": 0, "fga": 7}, {"date": "2026-11-16", "opp": "POR", "fp": 37.0, "min": 32, "pts": 18, "reb": 15, "ast": 3, "stl": 0, "blk": 2, "fgm": 5, "fga": 10}, {"date": "2026-11-17", "opp": "POR", "fp": -3.0, "min": 22, "pts": 0, "reb": 4, "ast": 2, "stl": 0, "blk": 0, "fgm": 0, "fga": 3}, {"date": "2026-11-19", "opp": "NY", "fp": 21.0, "min": 35, "pts": 9, "reb": 7, "ast": 0, "stl": 2, "blk": 0, "fgm": 4, "fga": 6}, {"date": "2026-11-21", "opp": "MEM", "fp": 37.0, "min": 32, "pts": 7, "reb": 11, "ast": 2, "stl": 1, "blk": 3, "fgm": 2, "fga": 2}, {"date": "2026-11-23", "opp": "BKN", "fp": 32.0, "min": 27, "pts": 7, "reb": 6, "ast": 3, "stl": 4, "blk": 0, "fgm": 3, "fga": 4}, {"date": "2026-11-25", "opp": "OKC", "fp": 17.0, "min": 32, "pts": 9, "reb": 7, "ast": 0, "stl": 1, "blk": 0, "fgm": 4, "fga": 6}, {"date": "2026-11-27", "opp": "MEM", "fp": 35.0, "min": 35, "pts": 13, "reb": 5, "ast": 6, "stl": 1, "blk": 1, "fgm": 4, "fga": 6}, {"date": "2026-11-29", "opp": "SAC", "fp": 34.0, "min": 26, "pts": 15, "reb": 11, "ast": 2, "stl": 0, "blk": 2, "fgm": 6, "fga": 9}, {"date": "2026-12-01", "opp": "POR", "fp": 29.0, "min": 29, "pts": 13, "reb": 12, "ast": 3, "stl": 0, "blk": 1, "fgm": 6, "fga": 15}], "next_games_7d": [{"day": "Sun", "date": "2026-12-06", "opp": "LAC", "proj": 26.7, "p20": 17, "p80": 36, "b2b": false, "open_slot": true}, {"day": "Thu", "date": "2026-12-10", "opp": "SAC", "proj": 25.3, "p20": 16, "p80": 35, "b2b": false, "open_slot": true}], "drop_options_7d": [{"drop": "Isaiah Joe", "drop_szn": 27.7, "drop_days": ["Sat"], "drop_games": 1, "avg_fp_gain": 6.6, "net_games": 1, "net_fp": 16.1}, {"drop": "Toumani Camara", "drop_szn": 24.9, "drop_days": ["Sat"], "drop_games": 1, "avg_fp_gain": 9.4, "net_games": 1, "net_fp": 13.8}, {"drop": "Darryn Peterson", "drop_szn": 31.3, "drop_days": ["Sun", "Thu"], "drop_games": 2, "avg_fp_gain": 3.0, "net_games": 0, "net_fp": -23.5}], "is_mine": false}, "4900671": {"id": 4900671, "name": "Ajay Mitchell", "team": "OKC", "pos": "PG", "szn": 30.9, "l7_avg": 33.7, "avail_pct": 91, "p_miss_any": 42, "recent_games": [{"date": "2026-11-10", "opp": "POR", "fp": 23.0, "min": 28, "pts": 14, "reb": 3, "ast": 3, "stl": 1, "blk": 0, "fgm": 6, "fga": 10}, {"date": "2026-11-15", "opp": "SAC", "fp": 32.0, "min": 27, "pts": 14, "reb": 3, "ast": 5, "stl": 2, "blk": 0, "fgm": 6, "fga": 14}, {"date": "2026-11-18", "opp": "ATL", "fp": 34.0, "min": 34, "pts": 13, "reb": 6, "ast": 6, "stl": 0, "blk": 2, "fgm": 5, "fga": 11}, {"date": "2026-11-20", "opp": "NO", "fp": 12.0, "min": 31, "pts": 8, "reb": 2, "ast": 4, "stl": 0, "blk": 0, "fgm": 3, "fga": 12}, {"date": "2026-11-22", "opp": "MIA", "fp": 21.0, "min": 22, "pts": 17, "reb": 3, "ast": 3, "stl": 2, "blk": 0, "fgm": 6, "fga": 17}, {"date": "2026-11-23", "opp": "IND", "fp": 18.0, "min": 35, "pts": 12, "reb": 4, "ast": 3, "stl": 0, "blk": 0, "fgm": 4, "fga": 14}, {"date": "2026-11-25", "opp": "MIN", "fp": 37.0, "min": 31, "pts": 25, "reb": 3, "ast": 3, "stl": 1, "blk": 0, "fgm": 11, "fga": 19}, {"date": "2026-11-28", "opp": "MIL", "fp": 45.0, "min": 33, "pts": 24, "reb": 4, "ast": 6, "stl": 1, "blk": 0, "fgm": 9, "fga": 14}, {"date": "2026-11-30", "opp": "BKN", "fp": 37.0, "min": 35, "pts": 16, "reb": 6, "ast": 7, "stl": 1, "blk": 1, "fgm": 7, "fga": 14}, {"date": "2026-12-02", "opp": "BKN", "fp": 19.0, "min": 31, "pts": 13, "reb": 2, "ast": 4, "stl": 0, "blk": 0, "fgm": 5, "fga": 11}], "next_games_7d": [{"day": "Sun", "date": "2026-12-06", "opp": "LAL", "proj": 30.5, "p20": 20, "p80": 41, "b2b": false, "open_slot": true}, {"day": "Thu", "date": "2026-12-10", "opp": "PHX", "proj": 34.5, "p20": 24, "p80": 45, "b2b": false, "open_slot": true}], "drop_options_7d": [{"drop": "Isaiah Joe", "drop_szn": 27.7, "drop_days": ["Sat"], "drop_games": 1, "avg_fp_gain": 4.8, "net_games": 1, "net_fp": 26.5}, {"drop": "Toumani Camara", "drop_szn": 24.9, "drop_days": ["Sat"], "drop_games": 1, "avg_fp_gain": 7.6, "net_games": 1, "net_fp": 24.2}, {"drop": "Darryn Peterson", "drop_szn": 31.3, "drop_days": ["Sun", "Thu"], "drop_games": 2, "avg_fp_gain": 1.2, "net_games": 0, "net_fp": -13.1}], "is_mine": false}, "4437244": {"id": 4437244, "name": "Jalen Green", "team": "NO", "pos": "SG", "szn": 21.6, "l7_avg": 0, "avail_pct": 87, "p_miss_any": 45, "recent_games": [{"date": "2026-11-12", "opp": "?", "fp": 13.0, "min": 21, "pts": 12, "reb": 4, "ast": 0, "stl": 1, "blk": 0, "fgm": 3, "fga": 9}, {"date": "2026-11-15", "opp": "?", "fp": 15.0, "min": 21, "pts": 9, "reb": 2, "ast": 1, "stl": 2, "blk": 0, "fgm": 4, "fga": 11}, {"date": "2026-11-16", "opp": "?", "fp": 33.0, "min": 27, "pts": 16, "reb": 5, "ast": 3, "stl": 3, "blk": 0, "fgm": 5, "fga": 10}, {"date": "2026-11-18", "opp": "?", "fp": 41.0, "min": 30, "pts": 18, "reb": 7, "ast": 7, "stl": 1, "blk": 0, "fgm": 6, "fga": 14}, {"date": "2026-11-20", "opp": "?", "fp": 22.0, "min": 25, "pts": 14, "reb": 4, "ast": 3, "stl": 0, "blk": 0, "fgm": 5, "fga": 13}, {"date": "2026-11-23", "opp": "PHX", "fp": 36.0, "min": 37, "pts": 25, "reb": 3, "ast": 0, "stl": 2, "blk": 0, "fgm": 9, "fga": 17}, {"date": "2026-11-25", "opp": "?", "fp": 31.0, "min": 35, "pts": 16, "reb": 4, "ast": 5, "stl": 1, "blk": 1, "fgm": 8, "fga": 21}, {"date": "2026-11-27", "opp": "?", "fp": 7.0, "min": 19, "pts": 5, "reb": 1, "ast": 0, "stl": 0, "blk": 1, "fgm": 2, "fga": 4}, {"date": "2026-11-29", "opp": "?", "fp": 18.0, "min": 24, "pts": 15, "reb": 4, "ast": 2, "stl": 1, "blk": 0, "fgm": 4, "fga": 12}, {"date": "2026-12-01", "opp": "?", "fp": 19.0, "min": 30, "pts": 13, "reb": 5, "ast": 5, "stl": 1, "blk": 0, "fgm": 5, "fga": 13}], "next_games_7d": [{"day": "Mon", "date": "2026-12-07", "opp": "GS", "proj": 22.7, "p20": 13, "p80": 32, "b2b": false, "open_slot": true}, {"day": "Thu", "date": "2026-12-10", "opp": "BKN", "proj": 22.7, "p20": 13, "p80": 33, "b2b": false, "open_slot": true}], "drop_options_7d": [{"drop": "Isaiah Joe", "drop_szn": 27.7, "drop_days": ["Sat"], "drop_games": 1, "avg_fp_gain": 4.7, "net_games": 1, "net_fp": 10.8}, {"drop": "Toumani Camara", "drop_szn": 24.9, "drop_days": ["Sat"], "drop_games": 1, "avg_fp_gain": 7.5, "net_games": 1, "net_fp": 8.5}, {"drop": "Darryn Peterson", "drop_szn": 31.3, "drop_days": ["Sun", "Thu"], "drop_games": 2, "avg_fp_gain": 1.1, "net_games": 0, "net_fp": -28.8}], "is_mine": false}, "6440": {"id": 6440, "name": "Tobias Harris", "team": "SA", "pos": "PF", "szn": 0.0, "l7_avg": 0, "avail_pct": 0, "p_miss_any": 0, "recent_games": [], "next_games_7d": [], "drop_options_7d": [{"drop": "Isaiah Joe", "drop_szn": 27.7, "drop_days": ["Sat"], "drop_games": 1, "avg_fp_gain": 2.4, "net_games": -1, "net_fp": -25.5}, {"drop": "Toumani Camara", "drop_szn": 24.9, "drop_days": ["Sat"], "drop_games": 1, "avg_fp_gain": 5.2, "net_games": -1, "net_fp": -27.8}, {"drop": "Darryn Peterson", "drop_szn": 31.3, "drop_days": ["Sun", "Thu"], "drop_games": 2, "avg_fp_gain": -1.2, "net_games": -2, "net_fp": -65.1}], "is_mine": false}, "4433249": {"id": 4433249, "name": "Moussa Diabate", "team": "CHA", "pos": "PF", "szn": 31.0, "l7_avg": 34.0, "avail_pct": 85, "p_miss_any": 23, "recent_games": [{"date": "2026-11-02", "opp": "DET", "fp": 36.0, "min": 24, "pts": 7, "reb": 9, "ast": 2, "stl": 3, "blk": 1, "fgm": 3, "fga": 6}, {"date": "2026-11-04", "opp": "BKN", "fp": 11.0, "min": 29, "pts": 7, "reb": 6, "ast": 2, "stl": 0, "blk": 0, "fgm": 2, "fga": 4}, {"date": "2026-11-12", "opp": "PHX", "fp": 18.0, "min": 32, "pts": 7, "reb": 13, "ast": 2, "stl": 0, "blk": 1, "fgm": 3, "fga": 7}, {"date": "2026-11-15", "opp": "LAC", "fp": 37.0, "min": 26, "pts": 12, "reb": 12, "ast": 2, "stl": 0, "blk": 3, "fgm": 5, "fga": 9}, {"date": "2026-11-17", "opp": "LAL", "fp": 26.0, "min": 38, "pts": 5, "reb": 16, "ast": 2, "stl": 0, "blk": 1, "fgm": 2, "fga": 2}, {"date": "2026-11-20", "opp": "ATL", "fp": 40.0, "min": 30, "pts": 21, "reb": 15, "ast": 2, "stl": 1, "blk": 0, "fgm": 9, "fga": 12}, {"date": "2026-11-23", "opp": "MEM", "fp": 42.0, "min": 35, "pts": 10, "reb": 10, "ast": 3, "stl": 2, "blk": 2, "fgm": 3, "fga": 4}, {"date": "2026-11-25", "opp": "CHI", "fp": 33.0, "min": 38, "pts": 14, "reb": 14, "ast": 2, "stl": 1, "blk": 0, "fgm": 5, "fga": 9}, {"date": "2026-11-30", "opp": "WSH", "fp": 34.0, "min": 30, "pts": 7, "reb": 7, "ast": 6, "stl": 2, "blk": 0, "fgm": 3, "fga": 4}, {"date": "2026-12-02", "opp": "BOS", "fp": 34.0, "min": 31, "pts": 10, "reb": 9, "ast": 3, "stl": 1, "blk": 1, "fgm": 4, "fga": 5}], "next_games_7d": [{"day": "Mon", "date": "2026-12-07", "opp": "TOR", "proj": 32.9, "p20": 23, "p80": 43, "b2b": false, "open_slot": true}, {"day": "Thu", "date": "2026-12-10", "opp": "NY", "proj": 31.8, "p20": 22, "p80": 41, "b2b": false, "open_slot": true}], "drop_options_7d": [{"drop": "Isaiah Joe", "drop_szn": 27.7, "drop_days": ["Sat"], "drop_games": 1, "avg_fp_gain": 2.7, "net_games": 1, "net_fp": 39.2}, {"drop": "Toumani Camara", "drop_szn": 24.9, "drop_days": ["Sat"], "drop_games": 1, "avg_fp_gain": 5.5, "net_games": 1, "net_fp": 36.9}, {"drop": "Darryn Peterson", "drop_szn": 31.3, "drop_days": ["Sun", "Thu"], "drop_games": 2, "avg_fp_gain": -0.9, "net_games": 0, "net_fp": -0.4}], "is_mine": false}, "4431736": {"id": 4431736, "name": "Toumani Camara", "team": "POR", "pos": "PF", "szn": 24.9, "l7_avg": 34.7, "avail_pct": 100, "p_miss_any": 0, "recent_games": [{"date": "2026-11-16", "opp": "MIN", "fp": 3.0, "min": 26, "pts": 3, "reb": 0, "ast": 0, "stl": 1, "blk": 1, "fgm": 1, "fga": 10}, {"date": "2026-11-17", "opp": "MIN", "fp": 14.0, "min": 33, "pts": 10, "reb": 8, "ast": 1, "stl": 1, "blk": 0, "fgm": 4, "fga": 16}, {"date": "2026-11-19", "opp": "MIL", "fp": 53.0, "min": 37, "pts": 18, "reb": 6, "ast": 4, "stl": 2, "blk": 3, "fgm": 6, "fga": 11}, {"date": "2026-11-21", "opp": "NY", "fp": 4.0, "min": 35, "pts": 6, "reb": 5, "ast": 0, "stl": 0, "blk": 1, "fgm": 2, "fga": 10}, {"date": "2026-11-23", "opp": "PHI", "fp": 11.0, "min": 29, "pts": 5, "reb": 5, "ast": 3, "stl": 0, "blk": 0, "fgm": 2, "fga": 8}, {"date": "2026-11-25", "opp": "SA", "fp": 16.0, "min": 31, "pts": 8, "reb": 4, "ast": 2, "stl": 1, "blk": 0, "fgm": 2, "fga": 6}, {"date": "2026-11-27", "opp": "GS", "fp": 45.0, "min": 31, "pts": 20, "reb": 8, "ast": 2, "stl": 2, "blk": 0, "fgm": 7, "fga": 13}, {"date": "2026-11-29", "opp": "NO", "fp": 14.0, "min": 33, "pts": 6, "reb": 5, "ast": 1, "stl": 0, "blk": 2, "fgm": 2, "fga": 9}, {"date": "2026-12-01", "opp": "MIN", "fp": 42.0, "min": 38, "pts": 26, "reb": 4, "ast": 0, "stl": 1, "blk": 0, "fgm": 10, "fga": 16}, {"date": "2026-12-03", "opp": "UTAH", "fp": 48.0, "min": 34, "pts": 18, "reb": 8, "ast": 1, "stl": 4, "blk": 1, "fgm": 7, "fga": 12}], "next_games_7d": [{"day": "Sat", "date": "2026-12-05", "opp": "MEM", "proj": 27.8, "p20": 16, "p80": 40, "b2b": false}], "drop_options_7d": [], "is_mine": true}, "4395702": {"id": 4395702, "name": "Isaiah Joe", "team": "DET", "pos": "SG", "szn": 27.7, "l7_avg": 45.7, "avail_pct": 52, "p_miss_any": 0, "recent_games": [{"date": "2026-10-23", "opp": "MIA", "fp": 14.0, "min": 18, "pts": 12, "reb": 3, "ast": 1, "stl": 0, "blk": 0, "fgm": 4, "fga": 9}, {"date": "2026-10-25", "opp": "PHI", "fp": 2.0, "min": 4, "pts": 2, "reb": 0, "ast": 0, "stl": 0, "blk": 0, "fgm": 1, "fga": 1}, {"date": "2026-11-18", "opp": "NO", "fp": 23.0, "min": 16, "pts": 11, "reb": 2, "ast": 2, "stl": 1, "blk": 0, "fgm": 3, "fga": 6}, {"date": "2026-11-20", "opp": "TOR", "fp": 4.0, "min": 18, "pts": 9, "reb": 1, "ast": 0, "stl": 0, "blk": 0, "fgm": 2, "fga": 7}, {"date": "2026-11-22", "opp": "ATL", "fp": 41.0, "min": 26, "pts": 19, "reb": 2, "ast": 3, "stl": 3, "blk": 0, "fgm": 7, "fga": 15}, {"date": "2026-11-24", "opp": "ORL", "fp": 31.0, "min": 30, "pts": 21, "reb": 4, "ast": 0, "stl": 1, "blk": 0, "fgm": 8, "fga": 15}, {"date": "2026-11-27", "opp": "MIL", "fp": 37.0, "min": 27, "pts": 22, "reb": 1, "ast": 3, "stl": 1, "blk": 0, "fgm": 7, "fga": 15}, {"date": "2026-11-29", "opp": "ORL", "fp": 42.0, "min": 33, "pts": 23, "reb": 2, "ast": 4, "stl": 1, "blk": 0, "fgm": 7, "fga": 12}, {"date": "2026-11-30", "opp": "DEN", "fp": 67.0, "min": 31, "pts": 18, "reb": 8, "ast": 10, "stl": 3, "blk": 2, "fgm": 6, "fga": 13}, {"date": "2026-12-02", "opp": "MEM", "fp": 28.0, "min": 36, "pts": 15, "reb": 0, "ast": 1, "stl": 4, "blk": 0, "fgm": 4, "fga": 11}], "next_games_7d": [{"day": "Sat", "date": "2026-12-05", "opp": "BOS", "proj": 25.5, "p20": 12, "p80": 39, "b2b": false}], "drop_options_7d": [], "is_mine": true}, "5041955": {"id": 5041955, "name": "Darryn Peterson", "team": "UTAH", "pos": "SG", "szn": 31.3, "l7_avg": 39.0, "avail_pct": 100, "p_miss_any": 0, "recent_games": [{"date": "2026-11-15", "opp": "SA", "fp": 31.0, "min": 34, "pts": 17, "reb": 5, "ast": 4, "stl": 1, "blk": 1, "fgm": 7, "fga": 20}, {"date": "2026-11-17", "opp": "LAC", "fp": 16.0, "min": 31, "pts": 13, "reb": 5, "ast": 2, "stl": 1, "blk": 0, "fgm": 3, "fga": 10}, {"date": "2026-11-18", "opp": "LAL", "fp": 14.0, "min": 19, "pts": 11, "reb": 1, "ast": 3, "stl": 0, "blk": 0, "fgm": 3, "fga": 5}, {"date": "2026-11-20", "opp": "PHX", "fp": 48.0, "min": 32, "pts": 20, "reb": 10, "ast": 8, "stl": 2, "blk": 1, "fgm": 7, "fga": 20}, {"date": "2026-11-22", "opp": "DAL", "fp": 8.0, "min": 25, "pts": 6, "reb": 3, "ast": 5, "stl": 0, "blk": 0, "fgm": 3, "fga": 9}, {"date": "2026-11-23", "opp": "LAL", "fp": 27.0, "min": 29, "pts": 13, "reb": 6, "ast": 5, "stl": 1, "blk": 0, "fgm": 6, "fga": 13}, {"date": "2026-11-27", "opp": "DEN", "fp": 34.0, "min": 34, "pts": 20, "reb": 5, "ast": 3, "stl": 1, "blk": 1, "fgm": 7, "fga": 15}, {"date": "2026-11-29", "opp": "PHX", "fp": 20.0, "min": 33, "pts": 19, "reb": 3, "ast": 2, "stl": 1, "blk": 0, "fgm": 6, "fga": 14}, {"date": "2026-12-01", "opp": "GS", "fp": 46.0, "min": 40, "pts": 19, "reb": 5, "ast": 4, "stl": 2, "blk": 2, "fgm": 5, "fga": 8}, {"date": "2026-12-03", "opp": "POR", "fp": 51.0, "min": 37, "pts": 22, "reb": 2, "ast": 3, "stl": 1, "blk": 6, "fgm": 7, "fga": 16}], "next_games_7d": [{"day": "Sun", "date": "2026-12-06", "opp": "MIL", "proj": 34.8, "p20": 24, "p80": 46, "b2b": false}, {"day": "Thu", "date": "2026-12-10", "opp": "LAL", "proj": 30.3, "p20": 19, "p80": 42, "b2b": false}], "drop_options_7d": [], "is_mine": true}, "4066383": {"id": 4066383, "name": "Miles Bridges", "team": "PHX", "pos": "SF", "szn": 32.4, "l7_avg": 29.0, "avail_pct": 100, "p_miss_any": 0, "recent_games": [{"date": "2026-11-15", "opp": "LAL", "fp": 26.0, "min": 24, "pts": 14, "reb": 3, "ast": 3, "stl": 0, "blk": 0, "fgm": 6, "fga": 10}, {"date": "2026-11-16", "opp": "DEN", "fp": 35.0, "min": 29, "pts": 16, "reb": 8, "ast": 2, "stl": 1, "blk": 1, "fgm": 7, "fga": 15}, {"date": "2026-11-18", "opp": "SAC", "fp": 42.0, "min": 29, "pts": 13, "reb": 6, "ast": 5, "stl": 1, "blk": 1, "fgm": 6, "fga": 8}, {"date": "2026-11-20", "opp": "UTAH", "fp": 45.0, "min": 25, "pts": 18, "reb": 9, "ast": 4, "stl": 1, "blk": 1, "fgm": 7, "fga": 12}, {"date": "2026-11-23", "opp": "NO", "fp": 39.0, "min": 35, "pts": 14, "reb": 11, "ast": 5, "stl": 3, "blk": 0, "fgm": 4, "fga": 8}, {"date": "2026-11-25", "opp": "HOU", "fp": 12.0, "min": 25, "pts": 2, "reb": 8, "ast": 4, "stl": 0, "blk": 0, "fgm": 1, "fga": 8}, {"date": "2026-11-27", "opp": "DAL", "fp": 18.0, "min": 30, "pts": 13, "reb": 5, "ast": 0, "stl": 0, "blk": 0, "fgm": 5, "fga": 9}, {"date": "2026-11-29", "opp": "UTAH", "fp": 23.0, "min": 31, "pts": 14, "reb": 7, "ast": 1, "stl": 0, "blk": 1, "fgm": 6, "fga": 13}, {"date": "2026-12-01", "opp": "LAC", "fp": 34.0, "min": 32, "pts": 18, "reb": 6, "ast": 4, "stl": 1, "blk": 0, "fgm": 8, "fga": 14}, {"date": "2026-12-02", "opp": "SAC", "fp": 30.0, "min": 28, "pts": 13, "reb": 4, "ast": 4, "stl": 1, "blk": 0, "fgm": 5, "fga": 8}], "next_games_7d": [{"day": "Sun", "date": "2026-12-06", "opp": "HOU", "proj": 32.3, "p20": 21, "p80": 44, "b2b": false}, {"day": "Thu", "date": "2026-12-10", "opp": "OKC", "proj": 32.8, "p20": 22, "p80": 44, "b2b": false}], "drop_options_7d": [], "is_mine": true}, "4397688": {"id": 4397688, "name": "Trey Murphy III", "team": "NO", "pos": "SF", "szn": 32.7, "l7_avg": 37.0, "avail_pct": 61, "p_miss_any": 0, "recent_games": [{"date": "2026-10-29", "opp": "SAC", "fp": 33.0, "min": 32, "pts": 19, "reb": 5, "ast": 3, "stl": 1, "blk": 0, "fgm": 6, "fga": 12}, {"date": "2026-10-31", "opp": "ATL", "fp": 33.0, "min": 29, "pts": 15, "reb": 5, "ast": 5, "stl": 1, "blk": 1, "fgm": 4, "fga": 10}, {"date": "2026-11-02", "opp": "MEM", "fp": 35.0, "min": 40, "pts": 18, "reb": 5, "ast": 5, "stl": 0, "blk": 0, "fgm": 5, "fga": 11}, {"date": "2026-11-06", "opp": "MIN", "fp": 32.0, "min": 34, "pts": 10, "reb": 4, "ast": 5, "stl": 2, "blk": 1, "fgm": 3, "fga": 7}, {"date": "2026-11-08", "opp": "LAC", "fp": 42.0, "min": 30, "pts": 26, "reb": 7, "ast": 3, "stl": 1, "blk": 0, "fgm": 9, "fga": 17}, {"date": "2026-11-20", "opp": "OKC", "fp": 37.0, "min": 29, "pts": 17, "reb": 4, "ast": 1, "stl": 2, "blk": 1, "fgm": 5, "fga": 10}, {"date": "2026-11-23", "opp": "PHX", "fp": 23.0, "min": 35, "pts": 9, "reb": 9, "ast": 2, "stl": 2, "blk": 0, "fgm": 4, "fga": 14}, {"date": "2026-11-27", "opp": "LAC", "fp": 54.0, "min": 34, "pts": 25, "reb": 2, "ast": 0, "stl": 6, "blk": 0, "fgm": 9, "fga": 16}, {"date": "2026-11-29", "opp": "POR", "fp": 51.0, "min": 35, "pts": 30, "reb": 5, "ast": 3, "stl": 1, "blk": 0, "fgm": 9, "fga": 16}, {"date": "2026-12-02", "opp": "LAL", "fp": 23.0, "min": 35, "pts": 21, "reb": 6, "ast": 3, "stl": 1, "blk": 0, "fgm": 6, "fga": 17}], "next_games_7d": [{"day": "Mon", "date": "2026-12-07", "opp": "GS", "proj": 37.7, "p20": 27, "p80": 48, "b2b": false}, {"day": "Thu", "date": "2026-12-10", "opp": "BKN", "proj": 35.3, "p20": 25, "p80": 46, "b2b": false}], "drop_options_7d": [], "is_mine": true}, "4845367": {"id": 4845367, "name": "Stephon Castle", "team": "SA", "pos": "PG", "szn": 37.1, "l7_avg": 48.0, "avail_pct": 96, "p_miss_any": 0, "recent_games": [{"date": "2026-11-15", "opp": "UTAH", "fp": 54.0, "min": 35, "pts": 20, "reb": 4, "ast": 9, "stl": 4, "blk": 0, "fgm": 6, "fga": 11}, {"date": "2026-11-17", "opp": "DET", "fp": 15.0, "min": 31, "pts": 10, "reb": 2, "ast": 7, "stl": 0, "blk": 0, "fgm": 3, "fga": 11}, {"date": "2026-11-19", "opp": "LAC", "fp": 55.0, "min": 33, "pts": 21, "reb": 6, "ast": 12, "stl": 4, "blk": 0, "fgm": 7, "fga": 12}, {"date": "2026-11-21", "opp": "NO", "fp": 37.0, "min": 29, "pts": 19, "reb": 3, "ast": 6, "stl": 0, "blk": 0, "fgm": 7, "fga": 12}, {"date": "2026-11-23", "opp": "SAC", "fp": 53.0, "min": 37, "pts": 28, "reb": 8, "ast": 11, "stl": 0, "blk": 0, "fgm": 9, "fga": 23}, {"date": "2026-11-25", "opp": "POR", "fp": 34.0, "min": 34, "pts": 20, "reb": 6, "ast": 9, "stl": 0, "blk": 0, "fgm": 6, "fga": 18}, {"date": "2026-11-27", "opp": "LAL", "fp": 56.0, "min": 36, "pts": 26, "reb": 4, "ast": 9, "stl": 2, "blk": 1, "fgm": 10, "fga": 15}, {"date": "2026-11-29", "opp": "BOS", "fp": 47.0, "min": 31, "pts": 17, "reb": 4, "ast": 9, "stl": 0, "blk": 1, "fgm": 6, "fga": 11}, {"date": "2026-11-30", "opp": "MIL", "fp": 60.0, "min": 36, "pts": 27, "reb": 11, "ast": 8, "stl": 1, "blk": 2, "fgm": 10, "fga": 22}, {"date": "2026-12-04", "opp": "DAL", "fp": 37.0, "min": 34, "pts": 14, "reb": 9, "ast": 4, "stl": 2, "blk": 1, "fgm": 4, "fga": 10}], "next_games_7d": [], "drop_options_7d": [], "is_mine": true}, "5142620": {"id": 5142620, "name": "Darius Acuff Jr.", "team": "SAC", "pos": "PG", "szn": 37.8, "l7_avg": 45.7, "avail_pct": 100, "p_miss_any": 0, "recent_games": [{"date": "2026-11-13", "opp": "POR", "fp": 29.0, "min": 35, "pts": 17, "reb": 4, "ast": 6, "stl": 2, "blk": 0, "fgm": 6, "fga": 19}, {"date": "2026-11-15", "opp": "OKC", "fp": 17.0, "min": 33, "pts": 26, "reb": 0, "ast": 6, "stl": 0, "blk": 0, "fgm": 10, "fga": 25}, {"date": "2026-11-18", "opp": "PHX", "fp": 60.0, "min": 35, "pts": 36, "reb": 4, "ast": 6, "stl": 0, "blk": 2, "fgm": 11, "fga": 22}, {"date": "2026-11-20", "opp": "LAL", "fp": 30.0, "min": 36, "pts": 18, "reb": 1, "ast": 12, "stl": 1, "blk": 0, "fgm": 8, "fga": 23}, {"date": "2026-11-21", "opp": "BOS", "fp": 32.0, "min": 40, "pts": 21, "reb": 6, "ast": 8, "stl": 0, "blk": 0, "fgm": 7, "fga": 23}, {"date": "2026-11-23", "opp": "SA", "fp": 15.0, "min": 33, "pts": 12, "reb": 1, "ast": 4, "stl": 0, "blk": 0, "fgm": 5, "fga": 14}, {"date": "2026-11-25", "opp": "GS", "fp": 30.0, "min": 37, "pts": 22, "reb": 4, "ast": 9, "stl": 0, "blk": 0, "fgm": 9, "fga": 24}, {"date": "2026-11-29", "opp": "MIN", "fp": 40.0, "min": 38, "pts": 31, "reb": 6, "ast": 5, "stl": 0, "blk": 0, "fgm": 11, "fga": 25}, {"date": "2026-11-30", "opp": "NO", "fp": 57.0, "min": 40, "pts": 32, "reb": 2, "ast": 7, "stl": 2, "blk": 0, "fgm": 14, "fga": 25}, {"date": "2026-12-02", "opp": "PHX", "fp": 40.0, "min": 34, "pts": 23, "reb": 3, "ast": 4, "stl": 1, "blk": 1, "fgm": 8, "fga": 22}], "next_games_7d": [{"day": "Sun", "date": "2026-12-06", "opp": "DEN", "proj": 39.3, "p20": 27, "p80": 51, "b2b": false}, {"day": "Thu", "date": "2026-12-10", "opp": "MIN", "proj": 36.1, "p20": 24, "p80": 48, "b2b": false}], "drop_options_7d": [], "is_mine": true}, "4431678": {"id": 4431678, "name": "Tyrese Maxey", "team": "PHI", "pos": "PG", "szn": 42.3, "l7_avg": 40.8, "avail_pct": 96, "p_miss_any": 0, "recent_games": [{"date": "2026-11-15", "opp": "IND", "fp": 48.0, "min": 36, "pts": 27, "reb": 4, "ast": 6, "stl": 1, "blk": 0, "fgm": 9, "fga": 19}, {"date": "2026-11-16", "opp": "BKN", "fp": 47.0, "min": 35, "pts": 24, "reb": 1, "ast": 9, "stl": 1, "blk": 0, "fgm": 7, "fga": 12}, {"date": "2026-11-21", "opp": "MIL", "fp": 27.0, "min": 36, "pts": 17, "reb": 4, "ast": 4, "stl": 0, "blk": 1, "fgm": 4, "fga": 11}, {"date": "2026-11-23", "opp": "POR", "fp": 28.0, "min": 35, "pts": 22, "reb": 2, "ast": 5, "stl": 0, "blk": 0, "fgm": 7, "fga": 16}, {"date": "2026-11-25", "opp": "MIA", "fp": 45.0, "min": 37, "pts": 30, "reb": 4, "ast": 6, "stl": 1, "blk": 0, "fgm": 12, "fga": 21}, {"date": "2026-11-27", "opp": "IND", "fp": 14.0, "min": 29, "pts": 14, "reb": 1, "ast": 6, "stl": 0, "blk": 0, "fgm": 3, "fga": 13}, {"date": "2026-11-28", "opp": "HOU", "fp": 26.0, "min": 26, "pts": 17, "reb": 2, "ast": 7, "stl": 0, "blk": 0, "fgm": 6, "fga": 15}, {"date": "2026-12-01", "opp": "MEM", "fp": 45.0, "min": 38, "pts": 29, "reb": 2, "ast": 4, "stl": 2, "blk": 0, "fgm": 10, "fga": 22}, {"date": "2026-12-02", "opp": "DEN", "fp": 64.0, "min": 33, "pts": 26, "reb": 11, "ast": 7, "stl": 4, "blk": 0, "fgm": 7, "fga": 18}, {"date": "2026-12-04", "opp": "ATL", "fp": 28.0, "min": 40, "pts": 15, "reb": 4, "ast": 4, "stl": 3, "blk": 0, "fgm": 5, "fga": 21}], "next_games_7d": [], "drop_options_7d": [], "is_mine": true}, "3908809": {"id": 3908809, "name": "Donovan Mitchell", "team": "CLE", "pos": "SG", "szn": 43.0, "l7_avg": 44.0, "avail_pct": 95, "p_miss_any": 0, "recent_games": [{"date": "2026-11-11", "opp": "NY", "fp": 49.0, "min": 36, "pts": 23, "reb": 7, "ast": 6, "stl": 2, "blk": 1, "fgm": 8, "fga": 15}, {"date": "2026-11-13", "opp": "MIA", "fp": 37.0, "min": 33, "pts": 25, "reb": 4, "ast": 7, "stl": 0, "blk": 0, "fgm": 9, "fga": 21}, {"date": "2026-11-16", "opp": "CHI", "fp": 66.0, "min": 36, "pts": 39, "reb": 4, "ast": 4, "stl": 3, "blk": 0, "fgm": 16, "fga": 25}, {"date": "2026-11-18", "opp": "MEM", "fp": 45.0, "min": 35, "pts": 34, "reb": 4, "ast": 3, "stl": 1, "blk": 0, "fgm": 14, "fga": 27}, {"date": "2026-11-20", "opp": "IND", "fp": 24.0, "min": 29, "pts": 20, "reb": 3, "ast": 3, "stl": 0, "blk": 0, "fgm": 8, "fga": 17}, {"date": "2026-11-23", "opp": "CHI", "fp": 48.0, "min": 37, "pts": 28, "reb": 3, "ast": 5, "stl": 1, "blk": 2, "fgm": 8, "fga": 17}, {"date": "2026-11-25", "opp": "NY", "fp": 60.0, "min": 34, "pts": 30, "reb": 4, "ast": 4, "stl": 4, "blk": 2, "fgm": 12, "fga": 24}, {"date": "2026-11-29", "opp": "MIA", "fp": 54.0, "min": 35, "pts": 27, "reb": 4, "ast": 9, "stl": 5, "blk": 0, "fgm": 9, "fga": 21}, {"date": "2026-12-01", "opp": "IND", "fp": 31.0, "min": 36, "pts": 27, "reb": 1, "ast": 3, "stl": 1, "blk": 0, "fgm": 11, "fga": 25}, {"date": "2026-12-03", "opp": "CHI", "fp": 47.0, "min": 36, "pts": 22, "reb": 6, "ast": 4, "stl": 3, "blk": 1, "fgm": 9, "fga": 21}], "next_games_7d": [{"day": "Sun", "date": "2026-12-06", "opp": "ORL", "proj": 45.9, "p20": 35, "p80": 56, "b2b": false}, {"day": "Thu", "date": "2026-12-10", "opp": "MIA", "proj": 50.0, "p20": 40, "p80": 60, "b2b": false}], "drop_options_7d": [], "is_mine": true}, "3136195": {"id": 3136195, "name": "Karl-Anthony Towns", "team": "NY", "pos": "C", "szn": 46.4, "l7_avg": 48.0, "avail_pct": 91, "p_miss_any": 0, "recent_games": [{"date": "2026-11-11", "opp": "CLE", "fp": 53.0, "min": 34, "pts": 21, "reb": 11, "ast": 8, "stl": 0, "blk": 1, "fgm": 7, "fga": 11}, {"date": "2026-11-13", "opp": "IND", "fp": 59.0, "min": 34, "pts": 23, "reb": 15, "ast": 5, "stl": 3, "blk": 0, "fgm": 9, "fga": 19}, {"date": "2026-11-15", "opp": "TOR", "fp": 47.0, "min": 43, "pts": 28, "reb": 17, "ast": 3, "stl": 1, "blk": 0, "fgm": 10, "fga": 21}, {"date": "2026-11-17", "opp": "TOR", "fp": 54.0, "min": 36, "pts": 16, "reb": 16, "ast": 8, "stl": 1, "blk": 0, "fgm": 7, "fga": 9}, {"date": "2026-11-19", "opp": "MIN", "fp": 46.0, "min": 33, "pts": 22, "reb": 12, "ast": 4, "stl": 0, "blk": 3, "fgm": 9, "fga": 20}, {"date": "2026-11-22", "opp": "IND", "fp": 75.0, "min": 29, "pts": 30, "reb": 13, "ast": 5, "stl": 3, "blk": 2, "fgm": 9, "fga": 14}, {"date": "2026-11-25", "opp": "CLE", "fp": 48.0, "min": 33, "pts": 12, "reb": 10, "ast": 7, "stl": 1, "blk": 3, "fgm": 4, "fga": 8}, {"date": "2026-11-27", "opp": "MIA", "fp": 36.0, "min": 34, "pts": 19, "reb": 10, "ast": 4, "stl": 0, "blk": 1, "fgm": 7, "fga": 12}, {"date": "2026-11-29", "opp": "ATL", "fp": 45.0, "min": 33, "pts": 27, "reb": 11, "ast": 4, "stl": 1, "blk": 1, "fgm": 10, "fga": 24}, {"date": "2026-12-01", "opp": "CHI", "fp": 51.0, "min": 32, "pts": 23, "reb": 13, "ast": 7, "stl": 0, "blk": 1, "fgm": 10, "fga": 15}], "next_games_7d": [{"day": "Sun", "date": "2026-12-06", "opp": "WSH", "proj": 50.3, "p20": 41, "p80": 60, "b2b": false}, {"day": "Thu", "date": "2026-12-10", "opp": "CHA", "proj": 42.9, "p20": 33, "p80": 52, "b2b": false}], "drop_options_7d": [], "is_mine": true}}, "picks": [{"confidence": "High (confirmed role & +1g)", "drop_options": ["Isaiah Joe (27.7 avg, 1g) \u2192 +1 game, +39.2 FP (+2.7/g)", "Toumani Camara (24.9 avg, 1g) \u2192 +1 game, +36.9 FP (+5.5/g)"], "keeper": "Med (multi-week)", "matchups": ["Mon vs TOR \u2014 ~33 FP (23\u201343)", "Thu vs NY \u2014 ~32 FP (22\u201341)"], "name": "Moussa Diabate", "player_id": 4433249, "pos": "PF", "reasons": ["New window: +1g & +39.2 FP over Joe (+36.9 over Camara)", "34.0 L7 FP/g in 32.5 MPG; 30+ min floor every L7 game", "Passes all filters: 45% FG% (buy-low) & 17.3 REB+2*AST", "IR stars (Lillard/Harris/Lauri/Chet/Butler) lack return dates"], "risk": "Med (23% miss \u00b7 85% avail)", "schedule_header": "2g next 7d \u00b7 2 open slots \u00b7 avg ~32.4 FP", "tag": "Schedule", "team": "CHA", "verdict": "Solid Upgrade"}]}</script>
+  <script>
+    const DATA = JSON.parse(document.getElementById("radar-data").textContent);
+    const HEADSHOT = (id) => `https://a.espncdn.com/i/headshots/nba/players/full/${id}.png`;
+    let activeDay = null;
+    let modalPlayerId = null;
+    let modalTab = "past";
+    let modalDropName = null;
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+    }
+
+    function selectDay(idx) {
+      const drawer = document.getElementById("day-drawer");
+      document.querySelectorAll(".slot-day").forEach(b => b.classList.remove("slot-active"));
+      if (activeDay === idx) {
+        activeDay = null;
+        drawer.hidden = true;
+        return;
+      }
+      activeDay = idx;
+      const btn = document.querySelector(`.slot-day[data-day-idx="${idx}"]`);
+      if (btn) btn.classList.add("slot-active");
+      const ds = DATA.day_summary[idx];
+      const starters = ds.starters || [];
+      const chips = starters.length
+        ? starters.map(s =>
+            `<button type="button" class="day-chip" onclick="openPlayerModal(${s.id}, 'past')">` +
+            `<img src="${HEADSHOT(s.id)}" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover" onerror="this.style.display='none'">` +
+            `<strong>${esc(s.name)}</strong> <span style="color:var(--subtle)">${s.proj} FP</span></button>`
+          ).join("")
+        : '<span style="color:var(--subtle)">No active players scheduled</span>';
+      drawer.innerHTML =
+        `<div class="day-drawer-head"><strong>${esc(ds.date)} — ${ds.started}/7 starters filled (${ds.open_slots} open)</strong></div>` +
+        `<div class="day-chips">${chips}</div>`;
+      drawer.hidden = false;
+    }
+
+    function openPlayerModal(pid, tab="past", dropName=null) {
+      const p = DATA.players[String(pid)];
+      if (!p) return;
+      modalPlayerId = String(pid);
+      modalTab = tab;
+      modalDropName = dropName || (p.drop_options_7d && p.drop_options_7d[0] ? p.drop_options_7d[0].drop : (DATA.my_roster[0] ? DATA.my_roster[0].name : null));
+
+      document.getElementById("modal-id").innerHTML =
+        `<div class="avatar avatar-sm"><img src="${HEADSHOT(p.id)}" alt="${esc(p.name)}" onerror="this.style.display='none'"></div>` +
+        `<div><h2 id="modal-title" style="font-size:1.25rem">${esc(p.name)}</h2>` +
+        `<div style="font-size:13px;color:var(--muted)">${esc(p.team)} ${esc(p.pos)} · Season ${p.szn} FP · L7 ${p.l7_avg} FP · Avail ${p.avail_pct}%</div></div>`;
+
+      renderModalTabs(p);
+      renderModalBody(p);
+      document.getElementById("modal-backdrop").hidden = false;
+    }
+
+    function closeModal() {
+      document.getElementById("modal-backdrop").hidden = true;
+    }
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+    function switchTab(t) {
+      modalTab = t;
+      const p = DATA.players[modalPlayerId];
+      renderModalTabs(p);
+      renderModalBody(p);
+    }
+
+    function renderModalTabs(p) {
+      const tabs = [
+        ["past", "Past 10 games"],
+        ["future", "Next 7d matchups"],
+      ];
+      if (!p.is_mine) tabs.push(["fit", "Schedule fit simulator"]);
+      document.getElementById("modal-tabs").innerHTML = tabs.map(([id, lbl]) =>
+        `<button type="button" class="tab-btn ${modalTab===id ? "active" : ""}" onclick="switchTab('${id}')">${lbl}</button>`
+      ).join("");
+    }
+
+    function renderModalBody(p) {
+      const body = document.getElementById("modal-body");
+      if (modalTab === "past") {
+        const games = p.recent_games || [];
+        if (!games.length) {
+          body.innerHTML = '<p style="color:var(--muted)">No recent regular-season game logs available.</p>';
+          return;
+        }
+        const maxFp = Math.max(40, ...games.map(g => g.fp));
+        const bars = games.map(g => {
+          const h = Math.max(6, Math.round(92 * g.fp / maxFp));
+          const cls = g.fp >= p.szn ? "above" : "below";
+          return `<div class="spark-col" title="${g.date} vs ${g.opp}: ${g.fp} FP in ${g.min}m">` +
+            `<span class="spark-val">${Math.round(g.fp)}</span>` +
+            `<div class="spark-bar ${cls}" style="height:${h}px"></div>` +
+            `<span class="spark-lbl">${g.date.slice(5)}</span></div>`;
+        }).join("");
+        const rows = [...games].reverse().map(g => {
+          const fg = g.fga > 0 ? `${g.fgm}/${g.fga} (${Math.round(100*g.fgm/g.fga)}%)` : "0/0";
+          const cls = g.fp >= p.szn ? "num-pos" : "";
+          return `<tr><td>${esc(g.date.slice(5))}</td><td>vs ${esc(g.opp)}</td><td class="num">${g.min}m</td>` +
+            `<td class="num ${cls}"><strong>${g.fp}</strong></td><td class="num">${g.pts}</td>` +
+            `<td class="num">${g.reb}</td><td class="num">${g.ast}</td><td class="num">${g.stl}/${g.blk}</td><td class="num">${fg}</td></tr>`;
+        }).join("");
+        body.innerHTML =
+          `<div class="spark-wrap">${bars}</div>` +
+          `<div class="table-scroll"><table class="data-table"><thead><tr>` +
+          `<th>Date</th><th>Opp</th><th class="num">Min</th><th class="num">FP</th><th class="num">PTS</th>` +
+          `<th class="num">REB</th><th class="num">AST</th><th class="num">S/B</th><th class="num">FG</th></tr></thead>` +
+          `<tbody>${rows}</tbody></table></div>`;
+      } else if (modalTab === "future") {
+        const games = p.next_games_7d || [];
+        if (!games.length) {
+          body.innerHTML = '<p style="color:var(--muted)">No scheduled games in the next 7 days.</p>';
+          return;
+        }
+        const scale = Math.max(55, ...games.map(g => g.p80 || 40)) + 5;
+        const rows = games.map(g => {
+          const l = Math.max(0, Math.min(95, 100 * g.p20 / scale));
+          const w = Math.max(3, Math.min(100 - l, 100 * (g.p80 - g.p20) / scale));
+          const d = Math.max(1, Math.min(99, 100 * g.proj / scale));
+          const tags = (g.open_slot ? '<span class="mini-tag mini-open">Open slot</span>' : '') +
+                       (g.b2b ? '<span class="mini-tag mini-b2b">B2B</span>' : '');
+          return `<div class="m-row"><div class="m-day"><strong>${esc(g.day)}</strong> <span>vs ${esc(g.opp)}</span> ${tags}</div>` +
+            `<div class="m-bar-wrap"><div class="m-track"><div class="m-range" style="left:${l}%;width:${w}%"></div>` +
+            `<div class="m-dot" style="left:${d}%"></div></div></div>` +
+            `<div class="m-nums"><strong>${g.proj}</strong> <span>(${g.p20}–${g.p80})</span></div></div>`;
+        }).join("");
+        body.innerHTML = `<div class="m-chart"><div class="m-legend"><span>Matchup</span><span>Bad day (P20) to good day (P80)</span><span>Est. (range)</span></div>${rows}</div>`;
+      } else {
+        const selectOpts = DATA.my_roster.map(r =>
+          `<option value="${esc(r.name)}" ${r.name===modalDropName ? "selected" : ""}>${esc(r.name)} (${r.szn} avg · ${(r.next_games_7d||[]).length}g)</option>`
+        ).join("");
+        const dropObj = DATA.my_roster.find(r => r.name === modalDropName) || DATA.my_roster[0];
+        const addDates = new Set((p.next_games_7d || []).map(g => g.date));
+        const dropDates = new Set((dropObj.next_games_7d || []).map(g => g.date));
+        const optMatch = (p.drop_options_7d || []).find(o => o.drop === dropObj.name);
+        const netGames = optMatch ? optMatch.net_games : (addDates.size - dropDates.size);
+        const netFp = optMatch ? optMatch.net_fp : ((p.next_games_7d||[]).reduce((a,g)=>a+g.proj,0) - (dropObj.next_games_7d||[]).reduce((a,g)=>a+g.proj,0));
+        const avgDiff = (p.szn - dropObj.szn).toFixed(1);
+
+        const cells = DATA.day_summary.map(ds => {
+          const hasAdd = addDates.has(ds.date);
+          const hasDrop = dropDates.has(ds.date);
+          let delta = 0;
+          if (hasAdd && !hasDrop && ds.open_slots > 0) delta = 1;
+          else if (!hasAdd && hasDrop && ds.started <= 7) delta = -1;
+          const newStarted = Math.min(7, Math.max(0, ds.started + delta));
+          const cls = delta > 0 ? "sim-cell sim-gain" : (delta < 0 ? "sim-cell sim-loss" : "sim-cell");
+          const tag = delta > 0 ? "+1 start" : (delta < 0 ? "-1 start" : (hasAdd ? "plays" : "off"));
+          return `<div class="${cls}"><strong>${ds.date.slice(5)}</strong><div style="font-size:15px;font-weight:700;margin:4px 0">${newStarted}/7</div><div>${tag}</div></div>`;
+        }).join("");
+
+        body.innerHTML =
+          `<div class="sim-controls"><label for="sim-sel"><strong>If I drop:</strong></label>` +
+          `<select id="sim-sel" class="sim-select" onchange="modalDropName=this.value;renderModalBody(DATA.players[modalPlayerId])">${selectOpts}</select></div>` +
+          `<div class="sim-kpis">` +
+          `  <div class="sim-kpi"><div class="stat-k">Net 7d games</div><strong class="stat-v ${netGames>0?'num-pos':(netGames<0?'num-neg':'')}">${netGames>=0?'+':''}${netGames}</strong></div>` +
+          `  <div class="sim-kpi"><div class="stat-k">Net 7d total FP</div><strong class="stat-v ${netFp>0?'num-pos':(netFp<0?'num-neg':'')}">${netFp>=0?'+':''}${Number(netFp).toFixed(1)} FP</strong></div>` +
+          `  <div class="sim-kpi"><div class="stat-k">Season avg diff</div><strong class="stat-v ${avgDiff>0?'num-pos':(avgDiff<0?'num-neg':'')}">${avgDiff>=0?'+':''}${avgDiff} FP/g</strong></div>` +
+          `</div>` +
+          `<div style="font-size:13px;color:var(--muted);margin-bottom:6px">Simulated 7-day starting lineup fill after swap:</div>` +
+          `<div class="sim-grid">${cells}</div>`;
+      }
+    }
+  </script>
+</body>
+</html>
